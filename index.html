@@ -1586,7 +1586,7 @@
 
     // Endpoint API STAGING. Semua permintaan berjalan melalui Cloudflare Worker.
     const GAS_API_URL = 'https://rm22-api-staging.tradhan9.workers.dev';
-    const IS_GAS = /^https:\/\/[a-z0-9-]+\.workers\.dev$/i.test(GAS_API_URL);
+    const IS_GAS = /^https:\/\/[a-z0-9-]+\.tradhan9\.workers\.dev$/i.test(GAS_API_URL);
 
     let currentPeriodKey = makePeriodKeyFromState(state);
     let periodList = [];
