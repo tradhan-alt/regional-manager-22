@@ -1526,6 +1526,38 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 }
 </style>
 
+
+<style id="rm22-percent-visible-fix">
+.rm-home-revenue .rm-revenue-comparison{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  min-height:25px!important;gap:8px!important;
+  color:#D8DDE1!important;
+}
+.rm-home-revenue .rm-revenue-change-mark{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:16px!important;min-width:16px!important;
+  color:#B6FF38!important;font-size:17px!important;font-weight:900!important;
+}
+.rm-home-revenue .rm-revenue-percent{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+  padding:3px 8px!important;border-radius:7px!important;
+  background:rgba(182,255,56,.13)!important;
+  border:1px solid rgba(182,255,56,.38)!important;
+  color:#B6FF38!important;
+  font-family:var(--rm-font-ui,"Manrope",sans-serif)!important;
+  font-size:13px!important;font-weight:850!important;line-height:1.25!important;
+  letter-spacing:-.01em!important;white-space:nowrap!important;
+  opacity:1!important;visibility:visible!important;
+}
+.rm-home-revenue .rm-revenue-compare-label{
+  display:inline-block!important;flex:0 1 auto!important;
+  color:#D7DCE0!important;font-size:12px!important;
+  line-height:1.4!important;font-weight:650!important;
+  white-space:normal!important;opacity:1!important;visibility:visible!important;
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5773,7 +5805,7 @@ function rmGetHomeRevenueMetrics(){
   const compareLabel=String(b4.compareLabel||'Bulan sebelumnya').trim();
   const compareMonth=compareLabel.split(' ')[0];
   const comparisonHtml=hasComparison
-    ? '<div class="rm-revenue-comparison '+(delta>=0?'is-up':'is-down')+'"><span class="rm-revenue-change-mark">'+(delta>=0?'↑':'↓')+'</span><strong>'+(delta>=0?'+':'−')+deltaLabel+'</strong><span>vs '+esc(compareMonth)+' · s/d tgl '+cutoff+'</span></div>'
+    ? '<div class="rm-revenue-comparison '+(delta>=0?'is-up':'is-down')+'"><span class="rm-revenue-change-mark">'+(delta>=0?'↑':'↓')+'</span><span class="rm-revenue-percent">'+(delta>=0?'+':'−')+deltaLabel+'</span><span class="rm-revenue-compare-label">vs '+esc(compareMonth)+' · s/d tgl '+cutoff+'</span></div>'
     : (currentDaily>0&&compareLabel
       ? '<div class="rm-revenue-comparison is-muted">Data harian pembanding belum tersedia</div>'
       : '');
