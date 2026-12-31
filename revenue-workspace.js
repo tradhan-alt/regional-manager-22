@@ -214,12 +214,18 @@ function rmRevenueAnalysis(model,rev){
 
 function rmRevenueComparisonHtml(rev){
   const b4=state.bab4||{};
-  const previous=Number(b4.compareMonthTotal)||Number(rev.compareMonth)||0;
-  const current=Number(rev.dailySum)||0;
-  if(previous<=0||current<=0)return '<div class="rm-revenue-period-compare muted">Data pembanding bulan sebelumnya belum tersedia atau masih nol.</div>';
+  const cutoff=Math.max(1,Number(rev.cutoffDay)||1);
+  const current=Number(rev.dailyCutoffSum)||0;
+  let previous=Number(rev.compareCutoff)||0;
+  if(previous<=0){
+    const arr=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:[];
+    for(let i=0;i<Math.min(cutoff,arr.length);i++)previous+=Number(arr[i])||0;
+  }
+  if(previous<=0&&cutoff>=(Number(rev.daysInMonth)||31))previous=Number(b4.compareMonthTotal)||Number(rev.compareMonth)||0;
+  if(previous<=0||current<=0)return '<div class="rm-revenue-period-compare muted">Data pembanding pada tanggal yang sama belum tersedia.</div>';
   const pct=((current-previous)/previous)*100;
   const up=pct>=0;
-  return '<div class="rm-revenue-period-compare '+(up?'up':'down')+'"><span class="rm-revenue-period-change">'+(up?'↑ +':'↓ −')+Math.abs(pct).toFixed(1).replace('.',',')+'%</span><span>dibanding '+esc(b4.compareLabel||'bulan sebelumnya')+'</span><small>'+formatRp(previous)+' bulan pembanding</small></div>';
+  return '<div class="rm-revenue-period-compare '+(up?'up':'down')+'"><span class="rm-revenue-period-change">'+(up?'↑ +':'↓ −')+Math.abs(pct).toFixed(1).replace('.',',')+'%</span><span>vs '+esc(b4.compareLabel||'bulan sebelumnya')+' · s/d tgl '+cutoff+'</span><small>'+formatRp(previous)+' pada tanggal yang sama</small></div>';
 }
 
 function rmCopyRevenueWhatsApp(){
@@ -228,6 +234,12 @@ function rmCopyRevenueWhatsApp(){
   const analysis=rmRevenueAnalysis(model,rev);
   const lines=['*REKAP PENDAPATAN REGIONAL*','Periode: '+rmRevenueMonthName(),'Grand Total: *'+formatRp(model.grandTotal)+'*',''];
   model.locations.forEach(loc=>lines.push('*'+loc+':* '+formatRp(model.branchTotals[loc]||0)));
+  lines.push('');
+  lines.push('*Rincian kategori Bab 4:*');
+  lines.push('- GM: '+formatRp(rev.gm));
+  lines.push('- JnF: '+formatRp(rev.jnf));
+  lines.push('- Aqua Park: '+formatRp(rev.aqua));
+  lines.push('- Coin: '+formatRp(rev.coin));
   if(model.legacyUnallocatedTotal>0)lines.push('*Data regional lama belum dialokasikan per lokasi:* '+formatRp(model.legacyUnallocatedTotal));
   lines.push('','*Rekap harian:*');
   for(let day=0;day<model.days;day++){
