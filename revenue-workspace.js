@@ -330,6 +330,22 @@ function rmRenderRevenuePage(){
     '<div class="rm-revenue-footer">Regional Manager 22 · '+esc(rmRevenueMonthName())+'</div></div>';
 }
 
+function rmInstallRevenueWorkspaceCss(){
+  // Styles are loaded from revenue-workspace.css in the document head.
+}
+const rm22UpdateDockBeforeRevenueWorkspace=rmUpdateDock;
+rmUpdateDock=function(){
+  rm22UpdateDockBeforeRevenueWorkspace();
+  if(activeTab!=='revenue')return;
+  const dock=document.getElementById('rm-bottom-dock');
+  if(!dock)return;
+  dock.querySelectorAll('[data-rm-dock]').forEach(btn=>{
+    const on=btn.getAttribute('data-rm-dock')==='revenue';
+    btn.classList.toggle('is-active',on);
+    if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+  });
+};
+
 function rmInstallRevenueWorkspace(){
   rmInstallRevenueWorkspaceCss();
   const oldRenderEditor=renderEditor;
