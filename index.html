@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Regional Manager · Reporting Console — Game Master</title>
+  <title>Regional Manager 22 · Bento Workspace — Game Master</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
@@ -681,6 +681,151 @@
       }
     }
   </style>
+
+<style id="rm22-bento-workspace">
+:root{
+  --bento-grey:#E8ECEF;
+  --bento-blue:#CFE8F7;
+  --bento-blue-soft:#DCEFFA;
+  --bento-neon:#B6FF38;
+  --bento-ink:#293B46;
+  --bento-muted:#71808A;
+  --bento-line:#CFD9DE;
+}
+html,body{background:var(--bento-grey)!important;color:var(--bento-ink)!important}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.005em}
+body>header{
+  background:rgba(248,250,251,.93)!important;color:var(--bento-ink)!important;
+  border-bottom:1px solid var(--bento-line)!important;box-shadow:0 4px 18px rgba(44,66,78,.055)!important;
+  backdrop-filter:blur(16px)
+}
+body>header>div{min-height:66px;padding:9px 18px!important;max-width:1440px}
+#header-gm-logo{height:42px!important;min-width:76px;border-radius:12px!important;border:1px solid #D6E0E5!important;box-shadow:none!important}
+#header-app-title{font-size:14px!important;font-weight:850!important;letter-spacing:-.02em;color:#293B46!important}
+#header-reg-pill{background:var(--bento-blue)!important;border:1px solid #B8D6E8!important;color:#31536A!important;border-radius:999px!important;padding:4px 10px!important}
+#save-status-text{color:#667883!important}
+#save-status-dot{box-shadow:0 0 0 3px rgba(182,255,56,.22)}
+#cloud-mode-badge{background:var(--bento-neon)!important;color:#304321!important;border:0!important;border-radius:999px!important}
+#open-sheet-link{color:#42677D!important}
+#cloud-period-wrap{background:#F1F5F7!important;border:1px solid #D6E0E5!important;border-radius:999px!important;padding:5px 7px!important}
+#cloud-period-select{color:#344C5C!important;background:transparent!important}
+#cloud-period-wrap button{border-radius:999px!important;min-height:30px!important;box-shadow:none!important}
+#cloud-period-wrap button:first-of-type{background:#DCEFFA!important;color:#31536A!important;border:1px solid #C2DBEA!important}
+#cloud-period-wrap button:last-of-type{background:var(--bento-neon)!important;color:#2D421D!important;border:1px solid #A7E52E!important}
+body>header>div>div:last-child>button{display:none!important}
+body>header>div>div:last-child>.inline-flex:not(#cloud-period-wrap){display:none!important}
+#main-grid{display:block!important;max-width:1440px!important;width:100%;margin:0 auto;background:transparent!important;overflow:visible!important}
+#editor-panel{height:calc(100vh - 68px)!important;min-height:560px;background:transparent!important;border:0!important}
+#tabs-bar{display:none!important}
+#editor-content{
+  background:transparent!important;color:var(--bento-ink)!important;
+  padding:25px 22px 132px!important;overflow-y:auto!important;
+  scrollbar-width:thin;scrollbar-color:#B9C8D1 transparent
+}
+#editor-content h1,#editor-content h2,#editor-content h3,#editor-content h4{color:var(--bento-ink)!important;letter-spacing:-.025em}
+#editor-content .bg-white{background:#F9FBFC!important;border-color:#D6E0E5!important}
+#editor-content input:not([type=checkbox]):not([type=radio]):not([type=color]),
+#editor-content select,#editor-content textarea{border-radius:10px!important;border-color:#C8D5DC!important}
+#editor-content button{border-radius:9px!important}
+#preview-panel{height:calc(100vh - 68px)!important;min-height:560px;background:#DDE7EC!important;border:0!important}
+#preview-panel>div:first-child{background:#EAF1F5!important;border-color:#D1DEE5!important}
+#preview-stage{background:#DDE7EC!important}
+#a4-print-area{box-shadow:0 12px 30px rgba(42,66,79,.13)!important}
+body>button[onclick="openQuickVisitModal()"]{display:none!important}
+#rm-bottom-dock{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;
+  width:min(560px,calc(100vw - 28px));height:68px;padding:7px 13px;
+  display:flex;align-items:center;justify-content:space-around;gap:4px;
+  background:rgba(249,251,252,.91);border:1px solid rgba(190,205,214,.78);
+  border-radius:999px;backdrop-filter:blur(20px) saturate(1.2);
+  -webkit-backdrop-filter:blur(20px) saturate(1.2);
+  box-shadow:0 13px 34px rgba(44,65,76,.16),0 2px 6px rgba(44,65,76,.07)
+}
+.rm-dock-btn{
+  appearance:none;border:0;background:transparent;color:#697A84;cursor:pointer;
+  width:58px;height:48px;display:flex;align-items:center;justify-content:center;
+  border-radius:999px;transition:background .16s ease,color .16s ease,transform .16s ease;
+  position:relative;padding:0
+}
+.rm-dock-btn svg{width:20px;height:20px;display:block}
+.rm-dock-btn.is-active{color:#304A5B;background:rgba(207,232,247,.65)}
+.rm-dock-btn.is-active:after{
+  content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;border-radius:50%;
+  background:var(--bento-neon);transform:translateX(-50%)
+}
+.rm-dock-btn:hover{color:#253D4D;transform:translateY(-1px)}
+.rm-dock-primary{
+  flex:0 0 50px!important;width:50px!important;height:50px!important;border-radius:50%!important;
+  background:var(--bento-neon)!important;color:#263B20!important;border:3px solid rgba(249,251,252,.98)!important;
+  box-shadow:0 5px 16px rgba(116,164,39,.25),0 0 0 1px rgba(120,164,42,.2)!important;
+  transform:translateY(-12px);margin:0 3px
+}
+.rm-dock-primary:hover{transform:translateY(-14px)!important;background:#C2FF59!important}
+.rm-dock-primary svg{width:23px;height:23px}
+.rm-bento-wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.rm-bento-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#71818B}
+.rm-bento-title{font-size:clamp(25px,3vw,34px);line-height:1.08;font-weight:850;letter-spacing:-.045em;color:#293B46}
+.rm-bento-sub{font-size:12px;line-height:1.5;color:#71808A}
+.rm-bento-panel{border:1px solid #D5E0E5;border-radius:20px;background:#F8FAFB;box-shadow:0 3px 12px rgba(51,73,85,.035)}
+.rm-bento-blue{background:var(--bento-blue);border-color:#BED8E8}
+.rm-bento-blue-soft{background:var(--bento-blue-soft);border-color:#C8DFED}
+.rm-bento-neon{background:var(--bento-neon);border-color:#A9E53A}
+.rm-bento-action{
+  appearance:none;border:1px solid #D0DEE5;background:#F9FBFC;color:#344F60;
+  border-radius:13px;padding:13px 14px;text-align:left;display:flex;align-items:center;gap:11px;
+  font-size:12px;font-weight:750;transition:transform .15s ease,background .15s ease
+}
+.rm-bento-action:hover{transform:translateY(-2px);background:#fff}
+.rm-bento-action.primary{background:var(--bento-neon);border-color:#A8E331;color:#2B401E}
+.rm-bento-action svg{width:20px;height:20px;flex:0 0 auto}
+.rm-bento-module{
+  border:1px solid #D2E0E7;border-radius:17px;background:#DCEFFA;color:#304C5D;
+  min-height:112px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+.rm-bento-module:nth-child(3n+2){background:#F8FAFB}
+.rm-bento-module:hover{transform:translateY(-2px);border-color:#AFCBD9;box-shadow:0 8px 20px rgba(44,72,88,.08)}
+.rm-bento-module .rm-module-icon{width:30px;height:30px;color:#3F6175}
+.rm-bento-module strong{font-size:13px;font-weight:800;letter-spacing:-.015em}
+.rm-bento-module small{font-size:10px;line-height:1.4;color:#71808A}
+.rm-data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rm-home-grid{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:12px}
+.rm-home-revenue{grid-row:span 2;min-height:230px}
+.rm-home-revenue svg{width:100%;height:66px;overflow:visible}
+.rm-home-revenue polyline{fill:none;stroke:#476B82;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rm-stat{padding:17px;min-height:105px;display:flex;flex-direction:column;justify-content:space-between}
+.rm-stat strong{font-size:26px;line-height:1;font-weight:850;letter-spacing:-.04em;color:#2C4352;font-variant-numeric:tabular-nums}
+.rm-recent-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #DFE7EB}
+.rm-recent-row:last-child{border-bottom:0}
+@media(max-width:760px){
+  body>header>div{padding:8px 11px!important;gap:8px!important}
+  #header-gm-logo{height:36px!important;min-width:62px}
+  #header-app-title{font-size:12px!important}
+  body>header>div>div:last-child{width:auto!important;max-width:100%}
+  #cloud-period-wrap{max-width:calc(100vw - 150px);overflow-x:auto}
+  #cloud-period-select{max-width:105px;font-size:10px!important}
+  #cloud-period-wrap button{font-size:10px!important;padding:4px 7px!important}
+  #editor-panel,#preview-panel{height:calc(100dvh - 62px)!important;min-height:500px}
+  #editor-content{padding:19px 13px 120px!important}
+  .rm-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .rm-home-revenue{grid-column:1/-1;grid-row:auto;min-height:180px}
+  .rm-data-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .rm-bento-wrap{gap:14px}
+  #rm-bottom-dock{bottom:max(12px,env(safe-area-inset-bottom));height:64px;width:calc(100vw - 24px);padding:6px 8px}
+  .rm-dock-btn{width:52px;height:46px}
+  .rm-dock-primary{width:48px!important;height:48px!important;flex-basis:48px!important}
+}
+@media(max-width:390px){
+  #header-reg-pill{display:none!important}
+  .rm-dock-btn{width:45px}
+  #rm-bottom-dock{gap:0;padding-inline:5px}
+}
+@media print{
+  #rm-bottom-dock{display:none!important}
+  #editor-content{display:none!important}
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -934,6 +1079,25 @@
   <button type="button" onclick="openQuickVisitModal()" class="no-print sm:hidden fixed bottom-4 left-4 z-40 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xl flex items-center gap-1.5">
     <span>+ Kunjungan</span>
   </button>
+
+
+<nav id="rm-bottom-dock" class="no-print" aria-label="Navigasi utama Regional Manager">
+  <button type="button" class="rm-dock-btn" data-rm-dock="home" title="Home" aria-label="Home" onclick="rmNav('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M6.5 9.5v10h4v-6h3v6h4v-10"/></svg>
+  </button>
+  <button type="button" class="rm-dock-btn" data-rm-dock="data" title="Data laporan" aria-label="Data laporan" onclick="rmNav('data')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M5 3.8h10l4 4V20H5z"/><path d="M15 3.8v4h4M8 12h8M8 15.5h8M8 18.5h5"/></svg>
+  </button>
+  <button type="button" class="rm-dock-btn rm-dock-primary" data-rm-dock="quick" title="Catat kunjungan cepat" aria-label="Catat kunjungan cepat" onclick="rmNav('quick')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"><path d="M12 4.5v15M4.5 12h15"/></svg>
+  </button>
+  <button type="button" class="rm-dock-btn" data-rm-dock="revenue" title="Pendapatan" aria-label="Pendapatan" onclick="rmNav('revenue')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 19.5h17"/><path d="M6 17v-5h3v5M11 17V7h3v10M16 17V4h3v13"/><path d="m5 9 5-3 4 1 5-4"/></svg>
+  </button>
+  <button type="button" class="rm-dock-btn" data-rm-dock="preview" title="Preview A4" aria-label="Preview A4" onclick="rmNav('preview')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 3.5h9l4 4V20H6z"/><path d="M15 3.5v4h4M9 12h7M9 15h7M9 18h4"/></svg>
+  </button>
+</nav>
 
   <!-- Loading Overlay & Toast -->
   <div id="loading-overlay" class="no-print hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center">
@@ -1578,7 +1742,7 @@
        2. STATE GLOBAL & INTEGRASI GOOGLE APPS SCRIPT (SHEETS & DRIVE)
        ======================================================================== */
     let state = loadState();
-    let activeTab = 'bab4';
+    let activeTab = 'home';
     let viewMode = window.innerWidth >= 1280 ? 'split' : 'preview';
     let previewZoom = 'fit';
     let revModalTab = 'harian';
@@ -4803,6 +4967,128 @@
       }
     }
 
+
+/* RM22 Bento workspace presentation layer — leaves reporting/business logic intact. */
+const rm22LegacyRenderEditor = renderEditor;
+const rm22LegacyRenderTabs = renderTabs;
+const rm22LegacySetViewMode = setViewMode;
+
+function rmSvgIcon(kind){
+  const icons={
+    info:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h20v20H6zM10 11h12M10 16h12M10 21h8"/></svg>',
+    people:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="11" r="4"/><path d="M4 26c.8-5 3.5-7.5 8-7.5s7.2 2.5 8 7.5M22 8a4 4 0 0 1 0 7.5M23 19c3.2.7 4.7 3 5 7"/></svg>',
+    machine:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4.5" width="20" height="23" rx="1"/><path d="M10 9h12v8H10zM11 22h3M18 22h3"/></svg>',
+    computer:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="24" height="17" rx="1"/><path d="M11 27h10M16 22v5M8 9h16"/></svg>',
+    revenue:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 27h24M7 23v-8h5v8M15 23V9h5v14M23 23V4h5v19"/></svg>',
+    customer:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h22v17H14l-7 5v-5H5z"/><path d="M10 12h12M10 17h8"/></svg>',
+    visit:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 28s9-8 9-16a9 9 0 1 0-18 0c0 8 9 16 9 16Z"/><circle cx="16" cy="12" r="3"/></svg>',
+    request:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5h18v22H7zM11 11h10M11 16h10M11 21h6"/></svg>',
+    other:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 24 13 8l5 10 4-6 5 12z"/><path d="M5 27h22"/></svg>',
+    gallery:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="24" height="22"/><circle cx="11" cy="12" r="2.5"/><path d="m6 24 7-7 5 5 4-4 5 5"/></svg>',
+    archive:'<svg class="rm-module-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h24v5H4zM7 13v14h18V13M12 18h8"/></svg>'
+  };
+  return icons[kind]||icons.info;
+}
+function rmUpdateDock(){
+  const dock=document.getElementById('rm-bottom-dock');
+  if(!dock)return;
+  const selected = viewMode==='preview' ? 'preview' :
+    activeTab==='home' ? 'home' :
+    activeTab==='data' || ['info','bab1','bab2','bab3','bab5','bab6','bab7','bab8','galeri'].includes(activeTab) ? 'data' :
+    activeTab==='bab4' ? 'revenue' : '';
+  dock.querySelectorAll('[data-rm-dock]').forEach(btn=>{
+    const on=btn.getAttribute('data-rm-dock')===selected;
+    btn.classList.toggle('is-active',on);
+    if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+  });
+}
+function rmNav(target){
+  if(target==='home'){switchTab('home');return;}
+  if(target==='data'){switchTab('data');return;}
+  if(target==='quick'){openQuickVisitModal();return;}
+  if(target==='revenue'){switchTab('bab4');return;}
+  if(target==='preview'){setViewMode('preview');rmUpdateDock();return;}
+}
+function rmOpenDataTab(id){switchTab(id);}
+function rmRenderHome(){
+  const rev=getRevenueTotals();
+  const revenue=Number(rev&&rev.heroTotal)||0;
+  const machines=Number(countMachines())||0;
+  const visits=Array.isArray(state.bab6&&state.bab6.rows)?state.bab6.rows.length:0;
+  const requests=Array.isArray(state.bab7&&state.bab7.rows)?state.bab7.rows.filter(r=>String(r.permintaan||'').trim()).length:0;
+  const branches=Array.isArray(state.bab4&&state.bab4.rows)?state.bab4.rows.filter(r=>String(r.lokasi||'').trim()).length:0;
+  const period=esc((state.bab4&&state.bab4.monthLabel)||'Periode belum dipilih');
+  const regional=esc(getRegionalDisplay()||'Regional belum diatur');
+  const saveText=esc((document.getElementById('save-status-text')||{}).textContent||'Status penyimpanan');
+  const points=Array.isArray(state.bab4&&state.bab4.dailyValues)?state.bab4.dailyValues.map(v=>Number(v)||0):[];
+  const max=Math.max(1,...points);
+  const line=points.length?points.map((v,i)=>((i/(Math.max(1,points.length-1)))*280)+','+(54-(v/max)*43)).join(' '):'0,54 280,54';
+  const recent=getSortedVisitRows((state.bab6&&state.bab6.rows)||[],state.bab4.monthLabel).slice(-3).reverse();
+  const recentHtml=recent.length?recent.map(r=>'<div class="rm-recent-row"><div><strong style="font-size:12px;color:#344B59">'+esc(r.tanggal||'Tanggal belum diisi')+'</strong><div class="rm-bento-sub">'+esc(r.lokasi||'Lokasi belum diisi')+' · '+esc(r.waktu||'')+'</div><div class="rm-bento-sub" style="margin-top:4px">'+esc(r.uraian||'Tidak ada uraian')+'</div></div><span style="font-size:10px;color:#82919A;white-space:nowrap">Kunjungan</span></div>').join(''):'<div class="rm-bento-sub" style="padding:16px 0">Belum ada catatan kunjungan pada periode ini.</div>';
+  return '<div class="rm-bento-wrap">'+
+    '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap">'+
+      '<div><div class="rm-bento-kicker">REGIONAL WORKSPACE · '+regional+'</div><h2 class="rm-bento-title" style="margin:8px 0 5px">Ringkasan laporan</h2><div class="rm-bento-sub">'+period+' · '+esc(state.meta.periode||'')+'</div></div>'+
+      '<div class="rm-bento-sub" style="background:#F8FAFB;border:1px solid #D5E0E5;padding:9px 13px;border-radius:999px">● '+saveText+'</div>'+
+    '</div>'+
+    '<div class="rm-home-grid">'+
+      '<button type="button" class="rm-bento-panel rm-bento-blue rm-home-revenue" style="padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between" onclick="switchTab(\'bab4\')">'+
+        '<div><div class="rm-bento-kicker" style="color:#557487">PENDAPATAN REGIONAL</div><div style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;color:#29485C;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub" style="color:#577184;margin-top:5px">Total pendapatan periode ini</div></div>'+
+        '<div><svg viewBox="0 0 280 62" preserveAspectRatio="none"><polyline points="'+line+'"/></svg><div style="font-size:11px;font-weight:750;color:#3E6075">Buka analisis pendapatan ↗</div></div>'+
+      '</button>'+
+      '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">MESIN</div><strong>'+machines+'</strong><div class="rm-bento-sub">Unit tercatat · Bab 2</div></div>'+
+      '<div class="rm-bento-panel rm-stat rm-bento-neon" style="border-color:#A9E331"><div class="rm-bento-kicker" style="color:#53683A">KUNJUNGAN</div><strong style="color:#2E431E">'+visits+'</strong><div class="rm-bento-sub" style="color:#52683B">Catatan periode ini</div></div>'+
+      '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">LOKASI</div><strong>'+branches+'</strong><div class="rm-bento-sub">Cabang laporan aktif</div></div>'+
+      '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">PERMINTAAN</div><strong>'+requests+'</strong><div class="rm-bento-sub">Baris permintaan terisi</div></div>'+
+    '</div>'+
+    '<div class="rm-bento-panel" style="padding:17px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div><div class="rm-bento-kicker">AKSI CEPAT</div><div style="font-size:16px;font-weight:850;color:#304553;margin-top:4px">Lanjutkan pekerjaan</div></div><div class="rm-bento-sub">Akses langsung</div></div>'+
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+
+        '<button class="rm-bento-action primary" onclick="openQuickVisitModal()">'+rmSvgIcon('visit')+'<span>Catat kunjungan</span></button>'+
+        '<button class="rm-bento-action" onclick="openRevInputModal(\'harian\')">'+rmSvgIcon('revenue')+'<span>Input pendapatan</span></button>'+
+        '<button class="rm-bento-action" onclick="openNewPeriodModal()">'+rmSvgIcon('archive')+'<span>Buat periode baru</span></button>'+
+        '<button class="rm-bento-action" onclick="exportPDFDirect()">'+rmSvgIcon('info')+'<span>Simpan laporan PDF</span></button>'+
+      '</div></div>'+
+    '<div style="display:grid;grid-template-columns:1.1fr .9fr;gap:12px">'+
+      '<div class="rm-bento-panel" style="padding:17px"><div class="rm-bento-kicker">AKTIVITAS TERAKHIR</div><div style="font-size:16px;font-weight:850;color:#304553;margin:4px 0 8px">Kunjungan terbaru</div>'+recentHtml+'</div>'+
+      '<div class="rm-bento-panel rm-bento-blue-soft" style="padding:17px;display:flex;flex-direction:column;justify-content:space-between"><div><div class="rm-bento-kicker">LAPORAN</div><div style="font-size:17px;font-weight:850;color:#304C5D;margin-top:7px">8 bab + galeri foto</div><p class="rm-bento-sub" style="margin-top:6px">Kelola data operasional dan dokumentasi dalam satu ruang kerja.</p></div><button class="rm-bento-action" style="margin-top:15px;background:#F8FAFB" onclick="switchTab(\'data\')">Buka semua bagian ↗</button></div>'+
+    '</div>'+
+    '<div class="rm-bento-sub" style="text-align:right;padding:0 3px">Regional Manager 22 · Game Master</div>'+
+  '</div>';
+}
+function rmRenderData(){
+  const items=[
+    ['info','info','Info Laporan','Regional, periode, identitas, tanda tangan'],
+    ['bab1','people','Karyawan','Jumlah, absensi, kendala tim'],
+    ['bab2','machine','Mesin','Inventaris, kerusakan dan perbaikan'],
+    ['bab3','computer','IT / Komputer','Tap, swipe, coin dan perangkat'],
+    ['bab4','revenue','Pendapatan','Rekap cabang dan grafik harian'],
+    ['bab5','customer','Customer','Masukan, keluhan dan tindak lanjut'],
+    ['bab6','visit','Kunjungan','Log kegiatan, waktu dan dokumentasi'],
+    ['bab7','request','Permintaan','Kebutuhan barang dan follow up'],
+    ['bab8','other','Lain-lain','Sarana, prasarana dan visual'],
+    ['galeri','gallery','Galeri Foto','Lampiran dokumentasi laporan']
+  ];
+  return '<div class="rm-bento-wrap"><div><div class="rm-bento-kicker">LAPORAN REGIONAL</div><h2 class="rm-bento-title" style="margin:8px 0 5px">Data laporan</h2><div class="rm-bento-sub">Pilih bagian yang ingin diperiksa atau diperbarui.</div></div><div class="rm-data-grid">'+
+    items.map((it,i)=>'<button type="button" class="rm-bento-module" onclick="rmOpenDataTab(\''+it[0]+'\')"><div style="display:flex;align-items:center;justify-content:space-between"><span>'+rmSvgIcon(it[1])+'</span><small>0'+(i+1)+'</small></div><div><strong>'+it[2]+'</strong><small style="display:block;margin-top:4px">'+it[3]+'</small></div></button>').join('')+
+    '</div><div class="rm-bento-panel rm-bento-blue-soft" style="padding:16px"><div class="rm-bento-kicker">PENGELOLAAN DOKUMEN</div><div style="font-size:14px;font-weight:800;margin:5px 0;color:#304C5D">Backup dan ekspor</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="rm-bento-action" onclick="backupJSON()">Backup JSON</button><label class="rm-bento-action" for="import-json-input" style="cursor:pointer">Import JSON</label><button class="rm-bento-action" onclick="exportDOCX()">Ekspor DOCX</button></div></div></div>';
+}
+renderTabs=function(){rm22LegacyRenderTabs();rmUpdateDock();};
+renderEditor=function(){
+  const el=document.getElementById('editor-content');
+  if(activeTab==='home'){el.innerHTML=rmRenderHome();}
+  else if(activeTab==='data'){el.innerHTML=rmRenderData();}
+  else{rm22LegacyRenderEditor();}
+  rmUpdateDock();
+};
+switchTab=function(id){
+  activeTab=id;
+  setViewMode('editor');
+  renderTabs();
+  renderEditor();
+  const content=document.getElementById('editor-content');
+  if(content)content.scrollTop=0;
+};
+setViewMode=function(mode){rm22LegacySetViewMode(mode);rmUpdateDock();};
+
     window.addEventListener('resize', applyPreviewScale);
     window.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkCloudUpdatesOnFocus();
@@ -4811,7 +5097,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateAll();
       setPreviewZoom('fit');
-      setViewMode(window.innerWidth >= 1280 ? 'split' : 'preview');
+      setViewMode('editor');
       ensureGmLogoPng().then(() => renderPreview());
       if (IS_GAS) {
         bootstrapCloud();
