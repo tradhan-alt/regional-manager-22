@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Regional Manager 22",
+  "short_name": "RM22",
+  "description": "Laporan operasional, kunjungan, dan pendapatan regional Game Master.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E7E8EA",
+  "theme_color": "#25282D",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
