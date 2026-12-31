@@ -5717,7 +5717,7 @@ function rmUpdateDock(){
   const selected = viewMode==='preview' ? 'preview' :
     activeTab==='home' ? 'home' :
     activeTab==='data' || ['info','bab1','bab2','bab3','bab5','bab6','bab7','bab8','galeri'].includes(activeTab) ? 'data' :
-    activeTab==='bab4' ? 'revenue' : '';
+    activeTab==='bab4' || activeTab==='revenue' ? 'revenue' : '';
   dock.querySelectorAll('[data-rm-dock]').forEach(btn=>{
     const on=btn.getAttribute('data-rm-dock')===selected;
     btn.classList.toggle('is-active',on);
@@ -5728,7 +5728,7 @@ function rmNav(target){
   if(target==='home'){switchTab('home');return;}
   if(target==='data'){switchTab('data');return;}
   if(target==='quick'){openQuickVisitModal();return;}
-  if(target==='revenue'){switchTab('bab4');return;}
+  if(target==='revenue'){switchTab('revenue');return;}
   if(target==='preview'){setViewMode('preview');rmUpdateDock();return;}
 }
 function rmOpenDataTab(id){switchTab(id);}
@@ -5993,7 +5993,7 @@ closeRevInputModal=function(){
 
 function rmOpenRevenue(){
   rmRevenueReturnTarget='home';
-  switchTab('bab4');
+  switchTab('revenue');
 }
 function rmRevenueCardKeydown(event){
   if(event && (event.key==='Enter'||event.key===' ')){
