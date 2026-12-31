@@ -863,6 +863,78 @@ body>button[onclick="openQuickVisitModal()"]{display:none!important}
 }
 </style>
 
+
+<style id="rm22-bento-mobile-layout-repair">
+/* Bento is a single document flow, not the old nested split-view flex layout. */
+html,body{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  overflow-x:hidden!important;
+}
+body.min-h-screen.flex.flex-col{
+  display:block!important;min-height:100vh!important;height:auto!important;
+}
+body>#main-grid{
+  display:block!important;position:relative!important;float:none!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  box-sizing:border-box!important;
+}
+body>#main-grid>#editor-panel{
+  display:block!important;position:relative!important;float:none!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  flex:none!important;box-sizing:border-box!important;
+}
+body>#main-grid>#editor-panel.hidden{display:none!important}
+body>#main-grid>#preview-panel{display:none!important}
+body>#main-grid>#preview-panel:not(.hidden){
+  display:block!important;position:relative!important;float:none!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;min-height:70vh!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  flex:none!important;box-sizing:border-box!important;
+}
+body>#main-grid>#editor-panel>#editor-content{
+  display:block!important;position:relative!important;float:none!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;overflow:visible!important;
+  flex:none!important;box-sizing:border-box!important;
+  padding:22px clamp(13px,3vw,28px) 126px!important;
+}
+#editor-content>.rm-bento-wrap{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;max-width:1120px!important;min-width:0!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
+.rm-home-grid,.rm-data-grid{
+  width:100%!important;min-width:0!important;
+}
+.rm-home-grid>* , .rm-data-grid>*{min-width:0!important;max-width:100%!important}
+@media(max-width:760px){
+  body>#main-grid{width:100%!important}
+  body>#main-grid>#editor-panel>#editor-content{
+    width:100%!important;padding:18px 13px 122px!important;
+  }
+  #editor-content>.rm-bento-wrap{width:100%!important;max-width:100%!important}
+  .rm-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .rm-home-revenue{grid-column:1/-1!important;grid-row:auto!important;min-height:180px!important}
+  .rm-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .rm-bento-module{min-height:112px!important;padding:13px!important}
+  #rm-bottom-dock{left:50%!important;right:auto!important;width:calc(100% - 24px)!important;max-width:560px!important}
+}
+@media(max-width:360px){
+  .rm-home-grid,.rm-data-grid{grid-template-columns:1fr!important}
+  .rm-home-revenue{grid-column:1!important}
+}
+@media print{
+  body.min-h-screen.flex.flex-col{display:block!important}
+  body>#main-grid{display:block!important;width:100%!important;max-width:none!important}
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
