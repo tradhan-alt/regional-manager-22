@@ -120,7 +120,7 @@ function rmSetLocationDaily(loc,idx,rawValue){
   }
   saveState();
   renderPreview();
-  if(activeTab==='revenue'&&viewMode==='editor')renderEditor();
+  if((activeTab==='revenue'||activeTab==='bab4')&&viewMode==='editor')renderEditor();
 }
 
 function rmPeriodOptionsHtml(){
@@ -307,6 +307,20 @@ function rmExportRevenueCSV(mode){
   }
 }
 
+function rmRenderLocationDailyInputPanel(){
+  const model=rmGetDailyLocationModel();
+  const headers=model.locations.map(loc=>'<th>'+esc(loc)+'</th>').join('');
+  const rows=rmRevenueDailyRowsHtml(model);
+  const pending=model.pendingDays?'<div class="rm-revenue-notice pending">'+model.pendingDays+' tanggal belum dikonfirmasi semua lokasi. Isi nominal 0 jika cabang tidak ada penjualan.</div>':'';
+  const legacy=model.legacyUnallocatedTotal>0?'<div class="rm-revenue-notice legacy">Data harian regional lama yang belum dibagi per lokasi: '+formatRp(model.legacyUnallocatedTotal)+'. Nilai ini tetap aman sebagai Grand Total sampai semua lokasi per tanggal dikonfirmasi.</div>':'';
+  return '<section id="rm-location-daily-work-panel" class="rm-revenue-panel rm-work-daily-panel">'+
+    '<div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">INPUT HARIAN PER LOKASI</span><h2>Penjualan harian Mall BTM & Bogor Junction</h2><p>Isi nominal masing-masing lokasi pada tanggal yang sama. Bila tidak ada penjualan, masukkan 0. Grand Total harian dihitung setelah semua lokasi dikonfirmasi.</p></div><span class="rm-revenue-section-meta">'+model.locations.length+' lokasi</span></div>'+
+    pending+legacy+
+    '<div class="rm-revenue-table-wrap"><table class="rm-revenue-table"><thead><tr><th>Tgl</th>'+headers+'<th>Grand Total Harian</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="rm-revenue-input-foot">Data regional lama tidak dihapus atau dipindahkan sepihak. Saat seluruh lokasi untuk satu tanggal sudah diisi, jumlah lokasi menggantikan total lama pada tanggal itu sehingga tidak terjadi hitung ganda.</div>'+
+    '</section>';
+}
+
 function rmRenderRevenuePage(){
   rmInstallRevenueWorkspaceCss();
   const rev=getRevenueTotals();
@@ -315,48 +329,30 @@ function rmRenderRevenuePage(){
   const analysis=rmRevenueAnalysis(model,rev);
   const categories=[['GM',rev.gm],['JnF',rev.jnf],['Aqua Park',rev.aqua],['Coin',rev.coin]].filter(x=>Number(x[1])>0);
   const branchCards=model.locations.map(loc=>
-    '<div class="rm-revenue-branch"><div class="rm-revenue-branch-name">'+esc(loc)+'</div><div class="rm-revenue-branch-value">'+formatRp(model.branchTotals[loc]||0)+'</div><div class="rm-revenue-branch-note">Total pada tanggal yang sudah dikonfirmasi semua lokasi</div></div>'
+    '<div class="rm-revenue-branch"><div class="rm-revenue-branch-name">'+esc(loc)+'</div><div class="rm-revenue-branch-value">'+formatRp(model.branchTotals[loc]||0)+'</div><div class="rm-revenue-branch-note">Total dari tanggal yang sudah dikonfirmasi semua lokasi</div></div>'
   ).join('');
-  const pending=model.pendingDays?'<div class="rm-revenue-notice pending">'+model.pendingDays+' tanggal menunggu konfirmasi semua lokasi. Isi 0 bila cabang tidak ada penjualan.</div>':'';
-  const legacy=model.legacyUnallocatedTotal>0?'<div class="rm-revenue-notice legacy">'+formatRp(model.legacyUnallocatedTotal)+' masih berupa total regional lama yang belum dibagi per lokasi. Angka ini tetap masuk Grand Total sampai semua lokasi pada tanggal terkait dikonfirmasi.</div>':'';
-  const headers=model.locations.map(loc=>'<th>'+esc(loc)+'</th>').join('');
-  const rows=rmRevenueDailyRowsHtml(model);
+  const pending=model.pendingDays?'<div class="rm-revenue-notice pending">'+model.pendingDays+' tanggal masih menunggu konfirmasi semua lokasi. Input lokasi dapat dilengkapi di Bab 4.</div>':'';
+  const legacy=model.legacyUnallocatedTotal>0?'<div class="rm-revenue-notice legacy">'+formatRp(model.legacyUnallocatedTotal)+' masih berupa total regional lama yang belum dibagi per lokasi. Angka ini tetap masuk Grand Total dan tidak hilang.</div>':'';
   const catText=categories.length?categories.map(x=>x[0]+' '+formatCompactRp(x[1])).join(' · '):'Belum ada rincian kategori cabang';
   const trend=analysis.has7
     ? '<span class="rm-revenue-trend-badge '+(analysis.trend>=0?'up':'down')+'">'+(analysis.trend>=0?'↑ ':'↓ ')+Math.abs(analysis.trend).toFixed(1).replace('.',',')+'% · 7 hari vs 7 hari sebelumnya</span>'
     : '<span class="rm-revenue-trend-badge muted">Perlu data 14 hari untuk tren mingguan</span>';
-
   return '<div class="rm-revenue-page">'+
-    '<div class="rm-revenue-page-head"><div><button type="button" class="rm-back-button" onclick="switchTab(\'home\')">← Kembali ke Home</button><div class="rm-revenue-kicker" style="margin-top:14px">REGIONAL MANAGER · REKAP OPERASIONAL</div><h1>Rekap Pendapatan</h1><p>Grand Total dari input harian semua lokasi.</p></div>'+
+    '<div class="rm-revenue-page-head"><div><button type="button" class="rm-back-button" onclick="switchTab(\'home\')">← Kembali ke Home</button><div class="rm-revenue-kicker" style="margin-top:14px">REGIONAL MANAGER · REKAP OPERASIONAL</div><h1>Rekap Pendapatan</h1><p>Ringkasan penjualan semua lokasi pada periode terpilih.</p></div>'+
     '<label class="rm-revenue-period-select"><span>Periode tersedia</span><select onchange="rmSelectRevenuePeriod(this.value)">'+rmPeriodOptionsHtml()+'</select></label></div>'+
-    '<section class="rm-revenue-hero"><div class="rm-revenue-kicker">GRAND TOTAL REGIONAL · '+esc(rmRevenueMonthName()).toUpperCase()+'</div><div class="rm-revenue-grand">'+formatRp(total>0?total:(Number(rev.catGrand)||0))+'</div><div class="rm-revenue-hero-sub">'+(total>0?'Akumulasi input harian semua lokasi':'Belum ada input harian; total kategori cabang ditampilkan sebagai referensi')+'</div>'+rmRevenueComparisonHtml(rev)+
-      '<div class="rm-revenue-hero-actions"><button type="button" onclick="rmCopyRevenueWhatsApp()">Salin rekap WhatsApp</button><button type="button" onclick="rmExportRevenueCSV(\'daily\')">Export harian CSV</button><button type="button" onclick="rmExportRevenueCSV(\'monthly\')">Export bulanan CSV</button></div></section>'+
+    '<section class="rm-revenue-hero"><div class="rm-revenue-kicker">GRAND TOTAL REGIONAL · '+esc(rmRevenueMonthName()).toUpperCase()+'</div><div class="rm-revenue-grand">'+formatRp(total>0?total:(Number(rev.catGrand)||0))+'</div><div class="rm-revenue-hero-sub">'+(total>0?'Total input harian gabungan seluruh lokasi':'Belum ada input harian; total kategori Bab 4 ditampilkan sebagai referensi')+'</div>'+rmRevenueComparisonHtml(rev)+
+      '<div class="rm-revenue-hero-actions"><button type="button" onclick="rmCopyRevenueWhatsApp()">Salin rekap WhatsApp</button><button type="button" onclick="rmExportRevenueCSV(\'daily\')">Export harian CSV</button><button type="button" onclick="rmExportRevenueCSV(\'monthly\')">Export bulanan CSV</button><button type="button" onclick="switchTab(\'bab4\')">Kelola input harian</button></div></section>'+
     '<section class="rm-revenue-branch-grid">'+branchCards+'</section>'+
     '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">GRAFIK KUMULATIF</span><h2>Pergerakan pendapatan</h2></div><span class="rm-revenue-section-meta">'+esc(rmRevenueMonthName())+'</span></div><div class="rm-revenue-chart-wrap">'+rmBuildHomeRevenueGraphSvg()+'</div><div class="rm-revenue-chart-legend"><span><i class="current"></i> Bulan berjalan</span><span><i class="compare"></i> Bulan pembanding</span></div>'+legacy+'</section>'+
-    '<section class="rm-revenue-panel" id="rm-location-daily-input"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">INPUT HARIAN PER LOKASI</span><h2>Penjualan setiap tanggal</h2><p>Masukkan nominal untuk tiap lokasi. Isi 0 jika tidak ada penjualan agar Grand Total tanggal tersebut dapat difinalkan.</p></div><span class="rm-revenue-section-meta">'+model.locations.length+' lokasi</span></div>'+pending+
-      '<div class="rm-revenue-table-wrap"><table class="rm-revenue-table"><thead><tr><th>Tgl</th>'+headers+'<th>Grand Total Harian</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="rm-revenue-input-foot">Data harian regional lama tidak dihapus. Setelah seluruh lokasi dikonfirmasi, total lokasi menggantikan angka regional lama pada tanggal tersebut.</div></section>'+
+    '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">STATUS INPUT LOKASI</span><h2>Kelengkapan penjualan harian</h2><p>'+model.completeDays+' tanggal sudah dikonfirmasi oleh semua lokasi. '+model.pendingDays+' tanggal masih menunggu input lokasi.</p></div></div>'+pending+
+      '<div class="rm-revenue-input-foot">Input dan koreksi penjualan harian dilakukan di halaman kerja Bab 4. Halaman ini khusus untuk rekap, analisis, dan ekspor.</div></section>'+
     '<section class="rm-revenue-analysis-grid"><div class="rm-revenue-panel"><div class="rm-revenue-kicker">ANALISIS TREN</div><h2>Performa bulan berjalan</h2>'+trend+
       '<div class="rm-revenue-analysis-stats"><div><small>Hari berpendapatan</small><strong>'+analysis.activeDays+'</strong></div><div><small>Hari tertinggi</small><strong>'+(analysis.top?'Tgl '+analysis.top.day:'—')+'</strong></div><div><small>Nilai tertinggi</small><strong>'+(analysis.top?formatCompactRp(analysis.top.value):'—')+'</strong></div></div>'+
-      '<div class="rm-revenue-analysis-note">Rincian kategori: '+esc(catText)+'. '+(model.pendingDays?'Sebagian input lokasi belum final.':'Input lokasi yang terkonfirmasi sudah dapat dijumlahkan.')+'</div></div>'+
+      '<div class="rm-revenue-analysis-note">Rincian kategori Bab 4: '+esc(catText)+'. '+(model.pendingDays?'Sebagian input lokasi belum final.':'Input lokasi yang terkonfirmasi sudah dapat dijumlahkan.')+'</div></div>'+
       '<div class="rm-revenue-panel rm-revenue-recommendation"><div class="rm-revenue-kicker">SARAN PROMO BERDASARKAN DATA</div><h2>Rekomendasi tren</h2><p>'+esc(analysis.recommendation)+'</p><small>Analisis berdasarkan data yang sudah diinput, bukan prediksi penjualan.</small></div></section>'+
     '<div class="rm-revenue-footer">Regional Manager 22 · '+esc(rmRevenueMonthName())+'</div></div>';
 }
 
-function rmInstallRevenueWorkspaceCss(){
-  // Styles are loaded from revenue-workspace.css in the document head.
-}
-const rm22UpdateDockBeforeRevenueWorkspace=rmUpdateDock;
-rmUpdateDock=function(){
-  rm22UpdateDockBeforeRevenueWorkspace();
-  if(activeTab!=='revenue')return;
-  const dock=document.getElementById('rm-bottom-dock');
-  if(!dock)return;
-  dock.querySelectorAll('[data-rm-dock]').forEach(btn=>{
-    const on=btn.getAttribute('data-rm-dock')==='revenue';
-    btn.classList.toggle('is-active',on);
-    if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
-  });
-};
 
 function rmInstallRevenueWorkspace(){
   rmInstallRevenueWorkspaceCss();
@@ -369,6 +365,12 @@ function rmInstallRevenueWorkspace(){
       return;
     }
     oldRenderEditor();
+    if(activeTab==='bab4'){
+      const el=document.getElementById('editor-content');
+      if(el&&!el.querySelector('#rm-location-daily-work-panel')){
+        el.insertAdjacentHTML('beforeend',rmRenderLocationDailyInputPanel());
+      }
+    }
   };
   const oldNav=rmNav;
   rmNav=function(target){
