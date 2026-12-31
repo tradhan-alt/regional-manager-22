@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Regional Manager 22 · Bento Workspace — Game Master</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
@@ -1109,6 +1112,122 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 .rm-home-revenue-chart .rm-chart-current{fill:none;stroke:#B6FF38;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .rm-home-revenue-chart .rm-chart-end{fill:#B6FF38;stroke:#30343A;stroke-width:2}
 .rm-home-revenue-cta{display:none!important}
+</style>
+
+
+<style id="rm22-premium-typography-motion">
+:root{
+  --rm-font-ui:"Manrope","SF Pro Display","Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --rm-motion:cubic-bezier(.2,.8,.2,1);
+}
+html,body,button,input,select,textarea{
+  font-family:var(--rm-font-ui)!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{font-feature-settings:"ss01" on,"cv11" on;letter-spacing:-.012em}
+#header-app-title,.rm-bento-title,.rm-home-revenue-amount,.rm-stat strong{
+  font-family:var(--rm-font-ui)!important;
+  letter-spacing:-.045em!important;
+}
+.rm-bento-title{font-weight:800!important}
+.rm-bento-kicker{letter-spacing:.13em!important;font-size:9px!important}
+.rm-bento-panel{
+  box-shadow:
+    0 1px 1px rgba(255,255,255,.35) inset,
+    0 1px 2px rgba(0,0,0,.08),
+    0 9px 25px rgba(0,0,0,.12)!important;
+  transition:
+    transform .24s var(--rm-motion),
+    box-shadow .28s var(--rm-motion),
+    border-color .24s var(--rm-motion),
+    background-color .24s var(--rm-motion)!important;
+}
+.rm-home-revenue{
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.08) inset,
+    0 2px 5px rgba(0,0,0,.16),
+    0 14px 34px rgba(0,0,0,.22)!important;
+  transform:translateZ(0);
+  transition:
+    transform .28s var(--rm-motion),
+    box-shadow .3s var(--rm-motion),
+    border-color .24s var(--rm-motion)!important;
+}
+.rm-home-revenue:hover{
+  transform:translateY(-2px) scale(1.003)!important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.1) inset,
+    0 4px 9px rgba(0,0,0,.17),
+    0 18px 40px rgba(0,0,0,.27)!important;
+}
+.rm-home-revenue:active{transform:scale(.992)!important}
+.rm-revenue-comparison{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin-top:9px;font-size:10px;line-height:1.35;color:#D5D9DC;
+}
+.rm-revenue-comparison strong{font-size:11px;font-weight:800;letter-spacing:-.01em}
+.rm-revenue-comparison.is-up{color:#B6FF38}
+.rm-revenue-comparison.is-down{color:#D7DADD}
+.rm-revenue-comparison.is-muted{color:#AEB5BC}
+.rm-revenue-change-mark{font-size:14px;font-weight:800;line-height:1}
+.rm-revenue-category-details{
+  margin-top:7px;color:#AEB5BC;font-size:9px;line-height:1.45;
+  letter-spacing:.015em;font-weight:600
+}
+.rm-bento-action,.rm-bento-module,.rm-back-button,.rm-dock-btn{
+  transition:
+    transform .22s var(--rm-motion),
+    box-shadow .26s var(--rm-motion),
+    background-color .22s var(--rm-motion),
+    border-color .22s var(--rm-motion),
+    color .22s var(--rm-motion)!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.rm-bento-action:active,.rm-bento-module:active,.rm-back-button:active{
+  transform:scale(.975)!important;
+}
+#rm-bottom-dock{
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.08) inset,
+    0 5px 12px rgba(0,0,0,.18),
+    0 18px 42px rgba(0,0,0,.34)!important;
+  transition:box-shadow .28s var(--rm-motion),transform .28s var(--rm-motion)!important;
+}
+.rm-dock-primary{
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.55) inset,
+    0 4px 8px rgba(0,0,0,.22),
+    0 9px 22px rgba(182,255,56,.18)!important;
+}
+.rm-dock-primary:active{transform:translateY(-8px) scale(.94)!important}
+.rm-activity-dialog{
+  box-shadow:0 2px 5px rgba(0,0,0,.12),0 24px 70px rgba(0,0,0,.42)!important;
+  animation:rmModalEnter .24s var(--rm-motion) both;
+}
+.rm-activity-backdrop{animation:rmBackdropEnter .2s ease both}
+@keyframes rmModalEnter{
+  from{opacity:0;transform:translateY(10px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes rmBackdropEnter{from{opacity:0}to{opacity:1}}
+.rm-bento-wrap{animation:rmWorkspaceEnter .34s var(--rm-motion) both}
+@keyframes rmWorkspaceEnter{
+  from{opacity:.72;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(hover:hover){
+  .rm-bento-module:hover{transform:translateY(-2px)!important}
+  .rm-bento-action:hover{transform:translateY(-1px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
 </style>
 
 </head>
@@ -2855,7 +2974,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
         if (i < cutoff) dailyCutoffSum += v;
       }
 
-      const heroTotal = b4.useDailyAsSource ? dailyCutoffSum : catGrand;
+      const heroTotal = dailyCutoffSum > 0 ? dailyCutoffSum : catGrand;
       const todayVal = Number(dailyArr[cutoff - 1]) || 0;
       const cmpMonthSum = cmpArr.reduce((s, v) => s + (Number(v) || 0), 0);
       const compareMonth = (Number(b4.compareMonthTotal) || 0) > 0 ? Number(b4.compareMonthTotal) : cmpMonthSum;
@@ -3037,7 +3156,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
       const curDaily = [];
       for (let i = 0; i < days; i++) curDaily.push(Number(b4.dailyValues[i]) || 0);
       const curDailySum = curDaily.reduce((a, b) => a + b, 0);
-      const useFallbackCurve = (!b4.useDailyAsSource && curDailySum === 0 && rev.catGrand > 0);
+      const useFallbackCurve = (curDailySum === 0 && rev.catGrand > 0);
       const displayCurDaily = useFallbackCurve ? buildProportionalDaily(rev.catGrand, days) : curDaily;
 
       const cumCur = [];
@@ -3625,10 +3744,9 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
           '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Jumlah Hari</label><input type="number" min="28" max="31" value="' + b4.daysInMonth + '" onchange="state.bab4.daysInMonth=Number(this.value)||31;ensureDailyLength(state.bab4);saveState();renderRevModal();renderPreview();" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" /></div>',
           '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tgl Cut-off</label><input type="number" min="1" max="' + b4.daysInMonth + '" value="' + b4.cutoffDay + '" oninput="state.bab4.cutoffDay=Math.max(1,Math.min(state.bab4.daysInMonth,Number(this.value)||1));saveState();renderPreview();" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" /></div>',
           '</div>',
-          '<label class="flex items-center gap-2 text-xs bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 cursor-pointer">'
-            + '<input type="checkbox"' + (b4.useDailyAsSource ? ' checked' : '') + ' onchange="state.bab4.useDailyAsSource=this.checked;saveState();renderPreview();renderEditor();" />'
-            + '<span><strong>Gunakan akumulasi harian s/d cut-off</strong> sebagai angka utama grafik (' + formatRp(rev.dailyCutoffSum) + '). Jika dimatikan, angka utama memakai total cabang (' + formatRp(rev.catGrand) + ').</span>'
-            + '</label>',
+          '<div class="rm-daily-priority-note" style="border:1px solid #CFD2D6;border-radius:12px;padding:11px 13px;background:#F1F2F3;color:#49535C;font-size:11px;line-height:1.55">'
+            + '<strong style="color:#25282D">Input harian menjadi angka utama otomatis.</strong> Total GM, JnF, Aqua Park dan Coin ditampilkan sebagai rincian pendukung. Jika belum ada input harian, total kategori cabang dipakai sementara.'
+            + '</div>',
           '<div class="flex flex-wrap gap-2">',
           '<button type="button" onclick="fillDailyProportional()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Distribusi Otomatis dari Total Cabang</button>',
           '<button type="button" onclick="clearDailyValues()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Reset Harian ke 0</button>',
@@ -5288,7 +5406,7 @@ function rmBuildHomeRevenueGraphSvg(){
   const cutoff=Math.max(1,Math.min(days,Number(rev.cutoffDay)||Number(b4.cutoffDay)||days));
   const curDaily=Array.from({length:days},(_,i)=>Number((b4.dailyValues||[])[i])||0);
   const curSum=curDaily.reduce((a,b)=>a+b,0);
-  const fallback=(!b4.useDailyAsSource&&curSum===0&&Number(rev.catGrand)>0);
+  const fallback=(curSum===0&&Number(rev.catGrand)>0);
   const displayCur=fallback?buildProportionalDaily(Number(rev.catGrand)||0,days):curDaily;
   const cumCur=[];let acc=0;
   for(let i=0;i<days;i++){acc+=displayCur[i]||0;cumCur.push(acc);}
@@ -5325,9 +5443,47 @@ function rmBuildHomeRevenueGraphSvg(){
     '</svg>';
 }
 
+function rmGetHomeRevenueMetrics(){
+  const rev=getRevenueTotals();
+  const b4=state.bab4||{};
+  const currentDaily=Number(rev.dailyCutoffSum)||0;
+  // Daily input is the primary total. Branch categories are a fallback only.
+  const total=currentDaily>0?currentDaily:(Number(rev.catGrand)||0);
+  const previousValues=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:[];
+  let previousDaily=0;
+  const daysToCompare=Math.min(Number(rev.cutoffDay)||previousValues.length,previousValues.length);
+  for(let i=0;i<daysToCompare;i++) previousDaily+=Number(previousValues[i])||0;
+  const hasComparison=currentDaily>0&&previousDaily>0;
+  const delta=hasComparison?((currentDaily-previousDaily)/previousDaily)*100:0;
+  const deltaLabel=Math.abs(delta).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  const compareMonth=String(b4.compareLabel||'Bulan lalu').split(' ')[0];
+  const comparisonHtml=hasComparison
+    ? '<div class="rm-revenue-comparison '+(delta>=0?'is-up':'is-down')+'"><span class="rm-revenue-change-mark">'+(delta>=0?'↑':'↓')+'</span><strong>'+(delta>=0?'+':'−')+deltaLabel+'</strong><span>vs '+esc(compareMonth)+' · s/d tgl '+(rev.cutoffDay||daysToCompare)+'</span></div>'
+    : (currentDaily>0&&previousDaily===0&&String(b4.compareLabel||'').trim()
+      ? '<div class="rm-revenue-comparison is-muted">Belum ada input harian pembanding</div>'
+      : '');
+  const categoryParts=[
+    ['GM',rev.gm],['JnF',rev.jnf],['Aqua Park',rev.aqua],['Coin',rev.coin]
+  ].filter(item=>Number(item[1])>0).map(item=>item[0]+' '+formatCompactRp(item[1]));
+  const categoryDetails=categoryParts.length
+    ? categoryParts.join('  ·  ')
+    : 'GM · JnF · Aqua Park · Coin sebagai rincian';
+  return {
+    total:total,
+    currentDaily:currentDaily,
+    previousDaily:previousDaily,
+    comparisonHtml:comparisonHtml,
+    categoryDetails:categoryDetails,
+    primaryLabel:currentDaily>0
+      ? 'Akumulasi input harian · s/d tgl '+rev.cutoffDay
+      : (rev.catGrand>0?'Total kategori cabang · input harian belum diisi':'Belum ada input pendapatan')
+  };
+}
+
 function rmRenderHome(){
   const rev=getRevenueTotals();
-  const revenue=Number(rev&&rev.heroTotal)||0;
+  const homeRevenue=rmGetHomeRevenueMetrics();
+  const revenue=Number(homeRevenue.total)||0;
   const machines=Number(countMachines())||0;
   const visits=Array.isArray(state.bab6&&state.bab6.rows)?state.bab6.rows.length:0;
   const requests=Array.isArray(state.bab7&&state.bab7.rows)?state.bab7.rows.filter(r=>String(r.permintaan||'').trim()).length:0;
@@ -5345,7 +5501,7 @@ function rmRenderHome(){
     '</div>'+
     '<div class="rm-home-grid">'+
       '<div role="button" tabindex="0" aria-label="Pendapatan regional" class="rm-bento-panel rm-bento-blue rm-home-revenue" style="padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between" onclick="rmOpenRevenue()" onkeydown="rmRevenueCardKeydown(event)">'+
-        '<div><div class="rm-bento-kicker">PENDAPATAN REGIONAL</div><div class="rm-home-revenue-amount" style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub">Total pendapatan periode ini</div></div>'+
+        '<div><div class="rm-bento-kicker">PENDAPATAN REGIONAL</div><div class="rm-home-revenue-amount" style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub">'+esc(homeRevenue.primaryLabel)+'</div>'+homeRevenue.comparisonHtml+'<div class="rm-revenue-category-details">'+esc(homeRevenue.categoryDetails)+'</div></div>'+
         '<div>'+revenueChartSvg+'</div>'+
       '</div>'+
       '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">MESIN</div><strong>'+machines+'</strong><div class="rm-bento-sub">Unit tercatat · Bab 2</div></div>'+
