@@ -4,6 +4,16 @@
    Per-location totals replace a legacy day's total only after every active
    location explicitly confirms that date, including an explicit zero.
 */
+/* Ensure the external recap stylesheet is present before rendering. */
+function rmInstallRevenueWorkspaceCss(){
+  const existing=document.querySelector('link[href*="revenue-workspace.v2.css"]');
+  if(existing)return;
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.href='./revenue-workspace.v2.css?v=2';
+  document.head.appendChild(link);
+}
+
 function rmRevenueLocationNames(){
   const rows=Array.isArray(state.bab4&&state.bab4.rows)?state.bab4.rows:[];
   const names=[];
