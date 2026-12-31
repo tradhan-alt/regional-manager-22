@@ -1558,7 +1558,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 }
 </style>
 
-  <link rel="stylesheet" href="./revenue-workspace.css" />
+  <link rel="stylesheet" href="./revenue-workspace.v2.css?v=2" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1824,7 +1824,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
   <button type="button" class="rm-dock-btn rm-dock-primary" data-rm-dock="quick" title="Catat kunjungan cepat" aria-label="Catat kunjungan cepat" onclick="rmNav('quick')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"><path d="M12 4.5v15M4.5 12h15"/></svg>
   </button>
-  <button type="button" class="rm-dock-btn" data-rm-dock="revenue" title="Pendapatan" aria-label="Pendapatan" onclick="rmNav('revenue')">
+  <button type="button" class="rm-dock-btn" data-rm-dock="revenue" title="Rekap Pendapatan" aria-label="Rekap Pendapatan" onclick="rmForceRevenuePage()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 19.5h17"/><path d="M6 17v-5h3v5M11 17V7h3v10M16 17V4h3v13"/><path d="m5 9 5-3 4 1 5-4"/></svg>
   </button>
   <button type="button" class="rm-dock-btn" data-rm-dock="preview" title="Preview A4" aria-label="Preview A4" onclick="rmNav('preview')">
@@ -6101,6 +6101,27 @@ function rmCloseMonthlyActivity(){
       }
     });
   </script>
-  <script src="./revenue-workspace.js"></script>
+  <script src="./revenue-workspace.v2.js?v=2"></script>
+<script>
+/* Direct route for the Revenue dock button. Bypasses legacy Bab 4 navigation. */
+function rmForceRevenuePage(){
+  try{
+    if(typeof rmRenderRevenuePage!=='function'){
+      throw new Error('Modul rekap belum termuat. Muat ulang halaman.');
+    }
+    setViewMode('editor');
+    activeTab='revenue';
+    renderTabs();
+    const content=document.getElementById('editor-content');
+    if(!content)throw new Error('Area konten tidak ditemukan.');
+    content.innerHTML=rmRenderRevenuePage();
+    if(typeof rmUpdateDock==='function')rmUpdateDock();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(error){
+    console.error('RM22 Revenue route:',error);
+    if(typeof showToast==='function')showToast('Rekap pendapatan gagal dibuka: '+error.message,'error');
+  }
+}
+</script>
 </body>
 </html>
