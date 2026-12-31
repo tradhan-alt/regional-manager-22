@@ -3290,8 +3290,12 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
       });
 
       const days = b4.daysInMonth || 31;
-      const cutoff = Math.max(1, Math.min(days, b4.cutoffDay || days));
       const dailyArr = Array.isArray(b4.dailyValues) ? b4.dailyValues : [];
+      const lastInputDay = dailyArr.reduce((last, value, index) =>
+        (Number(value) || 0) > 0 ? index + 1 : last, 0);
+      const configuredCutoff = Math.max(1, Math.min(days, b4.cutoffDay || days));
+      // Include newly entered later dates even if the old cutoff was not updated yet.
+      const cutoff = Math.max(configuredCutoff, Math.min(days, lastInputDay));
       const cmpArr = Array.isArray(b4.compareDailyValues) ? b4.compareDailyValues : [];
 
       let dailySum = 0;
