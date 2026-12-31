@@ -21,17 +21,53 @@ function rmEnsureDailyLocationData(){
   if(!b4.dailyByLocation||typeof b4.dailyByLocation!=='object'||Array.isArray(b4.dailyByLocation))b4.dailyByLocation={};
   if(!b4.dailyLocationEntered||typeof b4.dailyLocationEntered!=='object'||Array.isArray(b4.dailyLocationEntered))b4.dailyLocationEntered={};
   if(!b4.dailyLocationSource||typeof b4.dailyLocationSource!=='object'||Array.isArray(b4.dailyLocationSource))b4.dailyLocationSource={};
+  let migrated=false;
+
+  const findMatchingKey=(object,loc)=>{
+    const target=String(loc).trim().toLowerCase();
+    return Object.keys(object).find(key=>String(key).trim().toLowerCase()===target);
+  };
+
   rmRevenueLocationNames().forEach(loc=>{
-    if(!Array.isArray(b4.dailyByLocation[loc]))b4.dailyByLocation[loc]=[];
-    if(!Array.isArray(b4.dailyLocationEntered[loc]))b4.dailyLocationEntered[loc]=[];
-    if(!Array.isArray(b4.dailyLocationSource[loc]))b4.dailyLocationSource[loc]=[];
+    // Reuse previously saved arrays even when their location key had extra spaces/case differences.
+    const dataKey=findMatchingKey(b4.dailyByLocation,loc);
+    const enteredKey=findMatchingKey(b4.dailyLocationEntered,loc);
+    const sourceKey=findMatchingKey(b4.dailyLocationSource,loc);
+    if(!Array.isArray(b4.dailyByLocation[loc])){
+      b4.dailyByLocation[loc]=dataKey?b4.dailyByLocation[dataKey].slice():[];
+      if(dataKey)migrated=true;
+    }
+    if(!Array.isArray(b4.dailyLocationEntered[loc])){
+      b4.dailyLocationEntered[loc]=enteredKey?b4.dailyLocationEntered[enteredKey].slice():[];
+      if(enteredKey)migrated=true;
+    }
+    if(!Array.isArray(b4.dailyLocationSource[loc])){
+      b4.dailyLocationSource[loc]=sourceKey?b4.dailyLocationSource[sourceKey].slice():[];
+      if(sourceKey)migrated=true;
+    }
+
     while(b4.dailyByLocation[loc].length<days)b4.dailyByLocation[loc].push(0);
     while(b4.dailyLocationEntered[loc].length<days)b4.dailyLocationEntered[loc].push(false);
     while(b4.dailyLocationSource[loc].length<days)b4.dailyLocationSource[loc].push('');
     if(b4.dailyByLocation[loc].length>days)b4.dailyByLocation[loc]=b4.dailyByLocation[loc].slice(0,days);
     if(b4.dailyLocationEntered[loc].length>days)b4.dailyLocationEntered[loc]=b4.dailyLocationEntered[loc].slice(0,days);
     if(b4.dailyLocationSource[loc].length>days)b4.dailyLocationSource[loc]=b4.dailyLocationSource[loc].slice(0,days);
+
+    // Legacy location inputs may already have a saved amount but predate the
+    // entered-flag/source fields. Infer a manual input from its non-zero value.
+    for(let day=0;day<days;day++){
+      const value=Number(b4.dailyByLocation[loc][day])||0;
+      if(value>0 && b4.dailyLocationEntered[loc][day]!==true &&
+         b4.dailyLocationSource[loc][day]!=='legacy-residual'){
+        b4.dailyLocationEntered[loc][day]=true;
+        if(!b4.dailyLocationSource[loc][day])b4.dailyLocationSource[loc][day]='manual';
+        migrated=true;
+      }
+    }
   });
+
+  // Persist the migration once; no report totals are erased or reset here.
+  if(migrated)saveState();
 }
 
 function rmGetDailyLocationModel(){
