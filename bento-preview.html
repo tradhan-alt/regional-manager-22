@@ -826,6 +826,43 @@ body>button[onclick="openQuickVisitModal()"]{display:none!important}
 }
 </style>
 
+
+<style id="rm22-bento-width-fix">
+/* Desktop legacy split-view used width:0 on both panels.
+   Bento uses a single full-width workspace, so explicitly reset those dimensions. */
+#main-grid{
+  display:block!important;
+  width:100%!important;
+  max-width:1440px!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+#editor-panel,
+#preview-panel{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  flex:0 0 100%!important;
+}
+#editor-panel:not(.hidden),
+#preview-panel:not(.hidden){
+  display:flex!important;
+}
+#editor-content{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  flex:1 1 auto!important;
+}
+@media(min-width:1280px){
+  #editor-panel,
+  #preview-panel{width:100%!important;flex:0 0 100%!important}
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
