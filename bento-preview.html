@@ -1087,6 +1087,30 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 }
 </style>
 
+
+<style id="rm22-home-revenue-graph-polish">
+.rm-home-revenue{
+  background:#30343A!important;
+  border:1px solid #CFD2D6!important;
+  box-shadow:0 5px 17px rgba(0,0,0,.18)!important;
+  color:#F0F1F2!important;
+}
+.rm-home-revenue:hover{
+  border-color:#E7E8EA!important;
+  box-shadow:0 11px 24px rgba(0,0,0,.23)!important;
+}
+.rm-home-revenue:focus-visible{outline:2px solid #B6FF38!important;outline-offset:3px}
+.rm-home-revenue .rm-bento-kicker{color:#CFD2D6!important}
+.rm-home-revenue .rm-bento-sub{color:#C2C7CC!important}
+.rm-home-revenue .rm-home-revenue-amount{color:#F2F3F4!important}
+.rm-home-revenue-chart{display:block;width:100%;height:74px;margin-top:13px;overflow:visible}
+.rm-home-revenue-chart .rm-chart-grid{stroke:#CFD2D6;stroke-width:1;opacity:.34}
+.rm-home-revenue-chart .rm-chart-compare{fill:none;stroke:#CFD2D6;stroke-width:2;stroke-dasharray:5 6;opacity:.72;stroke-linecap:round;stroke-linejoin:round}
+.rm-home-revenue-chart .rm-chart-current{fill:none;stroke:#B6FF38;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.rm-home-revenue-chart .rm-chart-end{fill:#B6FF38;stroke:#30343A;stroke-width:2}
+.rm-home-revenue-cta{display:none!important}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5254,6 +5278,53 @@ function rmNav(target){
   if(target==='preview'){setViewMode('preview');rmUpdateDock();return;}
 }
 function rmOpenDataTab(id){switchTab(id);}
+
+/* Compact Home chart: same cumulative source/fallback logic as the PDF chart,
+   but drawn independently so the dashboard does not look like a PDF thumbnail. */
+function rmBuildHomeRevenueGraphSvg(){
+  const b4=state.bab4||{};
+  const rev=getRevenueTotals();
+  const days=Math.max(1,Number(rev.daysInMonth)||Number(b4.daysInMonth)||31);
+  const cutoff=Math.max(1,Math.min(days,Number(rev.cutoffDay)||Number(b4.cutoffDay)||days));
+  const curDaily=Array.from({length:days},(_,i)=>Number((b4.dailyValues||[])[i])||0);
+  const curSum=curDaily.reduce((a,b)=>a+b,0);
+  const fallback=(!b4.useDailyAsSource&&curSum===0&&Number(rev.catGrand)>0);
+  const displayCur=fallback?buildProportionalDaily(Number(rev.catGrand)||0,days):curDaily;
+  const cumCur=[];let acc=0;
+  for(let i=0;i<days;i++){acc+=displayCur[i]||0;cumCur.push(acc);}
+  const cmpRaw=Array.from({length:days},(_,i)=>Number((b4.compareDailyValues||[])[i])||0);
+  const cmpSum=cmpRaw.reduce((a,b)=>a+b,0);
+  const hasCmp=b4.showCompareLine!==false;
+  const cumCmp=[];let accCmp=0;
+  if(cmpSum>0){
+    for(let i=0;i<days;i++){accCmp+=cmpRaw[i];cumCmp.push(accCmp);}
+  }else if(Number(rev.compareMonth)>0){
+    for(let i=0;i<days;i++){
+      if(i<days-3)cumCmp.push(0);
+      else if(i===days-3)cumCmp.push(Math.round(Number(rev.compareMonth)*.55));
+      else cumCmp.push(Number(rev.compareMonth));
+    }
+  }else{
+    for(let i=0;i<days;i++)cumCmp.push(0);
+  }
+  const peakCur=cumCur[cutoff-1]||0;
+  const peakCmp=hasCmp?(cumCmp[days-1]||0):0;
+  const maxY=Math.max(1,peakCur,peakCmp);
+  const W=700,H=92,padX=7,padY=7,plotW=W-padX*2,plotH=H-padY*2;
+  const x=i=>padX+(days>1?(i/(days-1))*plotW:0);
+  const y=v=>padY+plotH-(Math.max(0,Math.min(maxY,v))/maxY)*plotH;
+  const currentPoints=Array.from({length:cutoff},(_,i)=>x(i).toFixed(1)+','+y(cumCur[i]||0).toFixed(1)).join(' ');
+  const comparePoints=Array.from({length:days},(_,i)=>x(i).toFixed(1)+','+y(cumCmp[i]||0).toFixed(1)).join(' ');
+  const grid=[.25,.5,.75].map(p=>'<line class="rm-chart-grid" x1="'+padX+'" y1="'+(padY+plotH*p).toFixed(1)+'" x2="'+(W-padX)+'" y2="'+(padY+plotH*p).toFixed(1)+'"/>').join('');
+  const compare=hasCmp?'<polyline class="rm-chart-compare" points="'+comparePoints+'"/>':'';
+  const endX=x(cutoff-1).toFixed(1),endY=y(cumCur[cutoff-1]||0).toFixed(1);
+  return '<svg class="rm-home-revenue-chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Grafik kumulatif pendapatan periode aktif">'+
+    grid+compare+
+    '<polyline class="rm-chart-current" points="'+currentPoints+'"/>'+
+    '<circle class="rm-chart-end" cx="'+endX+'" cy="'+endY+'" r="4.5"/>'+
+    '</svg>';
+}
+
 function rmRenderHome(){
   const rev=getRevenueTotals();
   const revenue=Number(rev&&rev.heroTotal)||0;
@@ -5264,14 +5335,7 @@ function rmRenderHome(){
   const period=esc((state.bab4&&state.bab4.monthLabel)||'Periode belum dipilih');
   const regional=esc(getRegionalDisplay()||'Regional belum diatur');
   const saveText=esc((document.getElementById('save-status-text')||{}).textContent||'Status penyimpanan');
-  const pdfChart=renderGrafikPendapatanToPNG();
-  const crop=pdfChart.chartRegion;
-  const homeChartCanvas=document.createElement('canvas');
-  homeChartCanvas.width=crop.width*pdfChart.scale;
-  homeChartCanvas.height=crop.height*pdfChart.scale;
-  const homeChartCtx=homeChartCanvas.getContext('2d');
-  homeChartCtx.drawImage(pdfChart.canvas,crop.x*pdfChart.scale,crop.y*pdfChart.scale,crop.width*pdfChart.scale,crop.height*pdfChart.scale,0,0,homeChartCanvas.width,homeChartCanvas.height);
-  const homeChartDataUrl=homeChartCanvas.toDataURL('image/png');
+  const revenueChartSvg=rmBuildHomeRevenueGraphSvg();
   const recentGroups=rmActivityGroups(2);
   const recentHtml=rmActivityGroupsHtml(recentGroups,'Belum ada aktivitas pada periode ini.');
   return '<div class="rm-bento-wrap">'+
@@ -5281,8 +5345,8 @@ function rmRenderHome(){
     '</div>'+
     '<div class="rm-home-grid">'+
       '<div role="button" tabindex="0" aria-label="Buka analisis pendapatan" class="rm-bento-panel rm-bento-blue rm-home-revenue" style="padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between" onclick="rmOpenRevenue()" onkeydown="rmRevenueCardKeydown(event)">'+
-        '<div><div class="rm-bento-kicker">PENDAPATAN REGIONAL</div><div style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;color:#F0F1F2;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub">Total pendapatan periode ini</div></div>'+
-        '<div><img src="'+homeChartDataUrl+'" alt="Grafik pendapatan mengikuti grafik PDF" style="display:block;width:100%;height:auto;object-fit:contain;border-radius:9px" /><div class="rm-revenue-open-hint" style="font-size:11px;font-weight:750;margin-top:7px">Buka analisis pendapatan</div></div>'+
+        '<div><div class="rm-bento-kicker">PENDAPATAN REGIONAL</div><div class="rm-home-revenue-amount" style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub">Total pendapatan periode ini</div></div>'+
+        '<div>'+revenueChartSvg+'</div>'+
       '</div>'+
       '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">MESIN</div><strong>'+machines+'</strong><div class="rm-bento-sub">Unit tercatat · Bab 2</div></div>'+
       '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">KUNJUNGAN</div><strong>'+visits+'</strong><div class="rm-bento-sub">Catatan periode ini</div></div>'+
