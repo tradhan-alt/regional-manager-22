@@ -242,7 +242,7 @@ function rmCopyRevenueWhatsApp(){
     lines.push((day+1)+' '+parts.join(' | ')+' | Total: '+formatRp(model.totalsByDay[day]));
   }
   lines.push('','Tren mingguan: '+(analysis.has7?(analysis.trend>=0?'naik ':'turun ')+Math.abs(analysis.trend).toFixed(1)+'%':'data belum cukup'));
-  const text=lines.join('\\n');
+  const text=lines.join('\n');
   const fallback=()=>{
     const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
     document.body.appendChild(ta);ta.select();
@@ -258,7 +258,7 @@ function rmCsvCell(value){
   return '"'+String(value===null||value===undefined?'':value).replace(/"/g,'""')+'"';
 }
 function rmDownloadCsv(filename,rows){
-  const csv='\\uFEFF'+rows.map(row=>row.map(rmCsvCell).join(';')).join('\\r\\n');
+  const csv='\uFEFF'+rows.map(row=>row.map(rmCsvCell).join(';')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
@@ -315,10 +315,10 @@ function rmRenderRevenuePage(){
     : '<span class="rm-revenue-trend-badge muted">Perlu data 14 hari untuk tren mingguan</span>';
 
   return '<div class="rm-revenue-page">'+
-    '<div class="rm-revenue-page-head"><div><button type="button" class="rm-back-button" onclick="switchTab(\\'home\\')">← Kembali ke Home</button><div class="rm-revenue-kicker" style="margin-top:14px">REGIONAL MANAGER · REKAP OPERASIONAL</div><h1>Rekap Pendapatan</h1><p>Grand Total dari input harian semua lokasi.</p></div>'+
+    '<div class="rm-revenue-page-head"><div><button type="button" class="rm-back-button" onclick="switchTab(\'home\')">← Kembali ke Home</button><div class="rm-revenue-kicker" style="margin-top:14px">REGIONAL MANAGER · REKAP OPERASIONAL</div><h1>Rekap Pendapatan</h1><p>Grand Total dari input harian semua lokasi.</p></div>'+
     '<label class="rm-revenue-period-select"><span>Periode tersedia</span><select onchange="rmSelectRevenuePeriod(this.value)">'+rmPeriodOptionsHtml()+'</select></label></div>'+
     '<section class="rm-revenue-hero"><div class="rm-revenue-kicker">GRAND TOTAL REGIONAL · '+esc(rmRevenueMonthName()).toUpperCase()+'</div><div class="rm-revenue-grand">'+formatRp(total>0?total:(Number(rev.catGrand)||0))+'</div><div class="rm-revenue-hero-sub">'+(total>0?'Akumulasi input harian semua lokasi':'Belum ada input harian; total kategori cabang ditampilkan sebagai referensi')+'</div>'+rmRevenueComparisonHtml(rev)+
-      '<div class="rm-revenue-hero-actions"><button type="button" onclick="rmCopyRevenueWhatsApp()">Salin rekap WhatsApp</button><button type="button" onclick="rmExportRevenueCSV(\\'daily\\')">Export harian CSV</button><button type="button" onclick="rmExportRevenueCSV(\\'monthly\\')">Export bulanan CSV</button></div></section>'+
+      '<div class="rm-revenue-hero-actions"><button type="button" onclick="rmCopyRevenueWhatsApp()">Salin rekap WhatsApp</button><button type="button" onclick="rmExportRevenueCSV(\'daily\')">Export harian CSV</button><button type="button" onclick="rmExportRevenueCSV(\'monthly\')">Export bulanan CSV</button></div></section>'+
     '<section class="rm-revenue-branch-grid">'+branchCards+'</section>'+
     '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">GRAFIK KUMULATIF</span><h2>Pergerakan pendapatan</h2></div><span class="rm-revenue-section-meta">'+esc(rmRevenueMonthName())+'</span></div><div class="rm-revenue-chart-wrap">'+rmBuildHomeRevenueGraphSvg()+'</div><div class="rm-revenue-chart-legend"><span><i class="current"></i> Bulan berjalan</span><span><i class="compare"></i> Bulan pembanding</span></div>'+legacy+'</section>'+
     '<section class="rm-revenue-panel" id="rm-location-daily-input"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">INPUT HARIAN PER LOKASI</span><h2>Penjualan setiap tanggal</h2><p>Masukkan nominal untuk tiap lokasi. Isi 0 jika tidak ada penjualan agar Grand Total tanggal tersebut dapat difinalkan.</p></div><span class="rm-revenue-section-meta">'+model.locations.length+' lokasi</span></div>'+pending+
