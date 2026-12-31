@@ -2099,7 +2099,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
       { id: 'bab1', label: '1. Karyawan' },
       { id: 'bab2', label: '2. Mesin' },
       { id: 'bab3', label: '3. IT / Komputer' },
-      { id: 'bab4', label: '4. Pendapatan' },
+      { id: 'bab4', label: '4. Input Pendapatan' },
       { id: 'bab5', label: '5. Customer' },
       { id: 'bab6', label: '6. Kunjungan' },
       { id: 'bab7', label: '7. Permintaan' },
@@ -5045,7 +5045,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 
         el.innerHTML = cloudBannerHtml + [
           '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">',
-          '<div><h2 class="text-lg font-bold">4. Pendapatan Bulanan</h2><p class="text-[11px] text-slate-500">Total ' + esc(getRegionalDisplay() || 'Regional') + ': <strong class="text-amber-700">' + formatRp(rev.heroTotal) + '</strong></p></div>',
+          '<div><h2 class="text-lg font-bold">4. Input Pendapatan</h2><p class="text-[11px] text-slate-500">Total ' + esc(getRegionalDisplay() || 'Regional') + ': <strong class="text-amber-700">' + formatRp(rev.heroTotal) + '</strong></p></div>',
           '<div class="flex flex-wrap gap-1.5">',
           '<button type="button" onclick="copyRevenueWA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">Salin WA</button>',
           '<button type="button" onclick="openRevInputModal(\'harian\')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">+ Input Grafik Harian</button>',
