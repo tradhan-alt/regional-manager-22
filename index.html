@@ -5590,6 +5590,50 @@ function rmBuildHomeRevenueGraphSvg(){
     labels+
     '</svg>';
 }
+function rmGetHomeRevenueMetrics(){
+  const rev=getRevenueTotals();
+  const b4=state.bab4||{};
+  const currentDaily=Number(rev.dailyCutoffSum)||0;
+  const total=currentDaily>0?currentDaily:(Number(rev.catGrand)||0);
+
+  // Compare daily input against the prior month over the same number of elapsed days.
+  const previousValues=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:[];
+  const cutoff=Math.max(1,Math.min(Number(rev.cutoffDay)||1,Number(rev.daysInMonth)||31));
+  let previousDaily=0;
+  for(let i=0;i<Math.min(cutoff,previousValues.length);i++){
+    previousDaily+=Number(previousValues[i])||0;
+  }
+
+  const hasComparison=currentDaily>0&&previousDaily>0;
+  const delta=hasComparison?((currentDaily-previousDaily)/previousDaily)*100:0;
+  const deltaLabel=Math.abs(delta).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  const compareLabel=String(b4.compareLabel||'Bulan sebelumnya').trim();
+  const compareMonth=compareLabel.split(' ')[0];
+  const comparisonHtml=hasComparison
+    ? '<div class="rm-revenue-comparison '+(delta>=0?'is-up':'is-down')+'"><span class="rm-revenue-change-mark">'+(delta>=0?'↑':'↓')+'</span><strong>'+(delta>=0?'+':'−')+deltaLabel+'</strong><span>vs '+esc(compareMonth)+' · s/d tgl '+cutoff+'</span></div>'
+    : (currentDaily>0&&compareLabel
+      ? '<div class="rm-revenue-comparison is-muted">Data harian pembanding belum tersedia</div>'
+      : '');
+
+  const categoryParts=[
+    ['GM',rev.gm],['JnF',rev.jnf],['Aqua Park',rev.aqua],['Coin',rev.coin]
+  ].filter(item=>Number(item[1])>0).map(item=>item[0]+' '+formatCompactRp(item[1]));
+  const categoryDetails=categoryParts.length
+    ? categoryParts.join('  ·  ')
+    : 'Rincian GM · JnF · Aqua Park · Coin';
+
+  return {
+    total:total,
+    currentDaily:currentDaily,
+    previousDaily:previousDaily,
+    comparisonHtml:comparisonHtml,
+    categoryDetails:categoryDetails,
+    primaryLabel:currentDaily>0
+      ? 'Akumulasi input harian · s/d tgl '+cutoff
+      : (rev.catGrand>0?'Total kategori cabang · input harian belum diisi':'Belum ada input pendapatan')
+  };
+}
+
 function rmRenderHome(){
   const rev=getRevenueTotals();
   const homeRevenue=rmGetHomeRevenueMetrics();
