@@ -3941,10 +3941,16 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 
     function updateDailyValue(idx, val) {
       ensureDailyLength(state.bab4);
-      state.bab4.dailyValues[idx] = Math.max(0, Number(val) || 0);
+      const amount = Math.max(0, Number(val) || 0);
+      state.bab4.dailyValues[idx] = amount;
+      // When a later day receives an amount, include that day in the report cutoff.
+      if (amount > 0) {
+        state.bab4.cutoffDay = Math.max(Number(state.bab4.cutoffDay) || 1, idx + 1);
+      }
       state.bab4.isDailySimulated = false;
       saveState();
       renderPreview();
+      if (activeTab === 'home' && viewMode === 'editor') renderEditor();
     }
 
     function updateCompareDailyValue(idx, val) {
@@ -3982,12 +3988,20 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
       }
       ensureDailyLength(state.bab4);
       const limit = Math.min(state.bab4.daysInMonth, nums.length);
-      for (let i = 0; i < limit; i++) state.bab4.dailyValues[i] = nums[i];
+      let lastEnteredDay = 0;
+      for (let i = 0; i < limit; i++) {
+        state.bab4.dailyValues[i] = nums[i];
+        if ((Number(nums[i]) || 0) > 0) lastEnteredDay = i + 1;
+      }
+      if (lastEnteredDay > 0) {
+        state.bab4.cutoffDay = Math.max(Number(state.bab4.cutoffDay) || 1, lastEnteredDay);
+      }
       state.bab4.useDailyAsSource = true;
       state.bab4.isDailySimulated = false;
       saveState();
       renderRevModal();
       renderPreview();
+      if (activeTab === 'home' && viewMode === 'editor') renderEditor();
       showToast(limit + ' data harian berhasil diterapkan!');
     }
 
