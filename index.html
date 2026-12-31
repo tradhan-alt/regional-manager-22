@@ -935,6 +935,26 @@ body>#main-grid>#editor-panel>#editor-content{
 }
 </style>
 
+
+<style id="rm22-back-navigation-style">
+.rm-back-button{
+  appearance:none;display:inline-flex;align-items:center;gap:8px;
+  min-height:36px;padding:7px 13px;border:1px solid #C8D7DF;border-radius:999px;
+  background:rgba(249,251,252,.92);color:#3D596B;font-size:12px;font-weight:750;
+  box-shadow:0 3px 10px rgba(51,76,91,.06);cursor:pointer;
+}
+.rm-back-button:hover{background:#DCEFFA;border-color:#B9D4E3}
+.rm-back-button svg{width:16px;height:16px;flex:none}
+.rm-editor-back-wrap{display:flex;align-items:center;gap:10px;margin:0 0 17px}
+.rm-editor-back-wrap .rm-back-context{font-size:10px;color:#7B8A93;letter-spacing:.04em}
+#rm-preview-back{margin-right:auto}
+@media(max-width:760px){
+  .rm-editor-back-wrap{margin-bottom:14px}
+  .rm-back-button{min-height:34px;padding:6px 11px}
+}
+@media print{.rm-back-button,.rm-editor-back-wrap{display:none!important}}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5197,6 +5217,61 @@ switchTab=function(id){
   if(content)content.scrollTop=0;
 };
 setViewMode=function(mode){rm22LegacySetViewMode(mode);rmUpdateDock();};
+
+
+/* Explicit back navigation for the Bento workspace. */
+function rmGoBack(){
+  if(viewMode==='preview'){
+    setViewMode('editor');
+    return;
+  }
+  if(activeTab==='data'){
+    switchTab('home');
+    return;
+  }
+  if(activeTab!=='home'){
+    switchTab('data');
+  }
+}
+function rmBackMarkup(){
+  const label=activeTab==='data'?'Ke Beranda':'Ke Data';
+  const context=activeTab==='data'?'BERANDA REGIONAL':'DAFTAR BAGIAN LAPORAN';
+  return '<div class="rm-editor-back-wrap"><button type="button" class="rm-back-button" onclick="rmGoBack()" aria-label="Kembali">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'+
+    '<span>Kembali</span></button><span class="rm-back-context">'+context+'</span></div>';
+}
+const rm22RenderEditorBeforeBack=renderEditor;
+renderEditor=function(){
+  rm22RenderEditorBeforeBack();
+  const el=document.getElementById('editor-content');
+  if(el && activeTab!=='home'){
+    const old=el.querySelector('.rm-editor-back-wrap');
+    if(old)old.remove();
+    el.insertAdjacentHTML('afterbegin',rmBackMarkup());
+  }
+  rmUpdateDock();
+};
+function rmEnsurePreviewBack(){
+  const toolbar=document.querySelector('#preview-panel>div:first-child');
+  if(!toolbar)return;
+  let btn=document.getElementById('rm-preview-back');
+  if(!btn){
+    btn=document.createElement('button');
+    btn.id='rm-preview-back';
+    btn.type='button';
+    btn.className='rm-back-button no-print';
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Kembali ke Editor</span>';
+    btn.addEventListener('click',rmGoBack);
+    toolbar.insertBefore(btn,toolbar.firstChild);
+  }
+  btn.style.display=viewMode==='preview'?'inline-flex':'none';
+}
+const rm22SetViewModeBeforeBack=setViewMode;
+setViewMode=function(mode){
+  rm22SetViewModeBeforeBack(mode);
+  rmEnsurePreviewBack();
+  rmUpdateDock();
+};
 
     window.addEventListener('resize', applyPreviewScale);
     window.addEventListener('visibilitychange', () => {
