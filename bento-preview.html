@@ -3152,7 +3152,7 @@ body>#main-grid>#editor-panel>#editor-content{
         monthShort: rev.monthShort, compareShort: rev.compareShort
       };
 
-      return { dataUrl: canvas.toDataURL('image/png'), width: W, height: H };
+      return { dataUrl: canvas.toDataURL('image/png'), width: W, height: H, canvas: canvas, scale: scale, chartRegion: { x: 8, y: 75, width: 688, height: 165 } };
     }
 
     function renderPerformaCabangToPNG() {
@@ -5159,9 +5159,14 @@ function rmRenderHome(){
   const period=esc((state.bab4&&state.bab4.monthLabel)||'Periode belum dipilih');
   const regional=esc(getRegionalDisplay()||'Regional belum diatur');
   const saveText=esc((document.getElementById('save-status-text')||{}).textContent||'Status penyimpanan');
-  const points=Array.isArray(state.bab4&&state.bab4.dailyValues)?state.bab4.dailyValues.map(v=>Number(v)||0):[];
-  const max=Math.max(1,...points);
-  const line=points.length?points.map((v,i)=>((i/(Math.max(1,points.length-1)))*280)+','+(54-(v/max)*43)).join(' '):'0,54 280,54';
+  const pdfChart=renderGrafikPendapatanToPNG();
+  const crop=pdfChart.chartRegion;
+  const homeChartCanvas=document.createElement('canvas');
+  homeChartCanvas.width=crop.width*pdfChart.scale;
+  homeChartCanvas.height=crop.height*pdfChart.scale;
+  const homeChartCtx=homeChartCanvas.getContext('2d');
+  homeChartCtx.drawImage(pdfChart.canvas,crop.x*pdfChart.scale,crop.y*pdfChart.scale,crop.width*pdfChart.scale,crop.height*pdfChart.scale,0,0,homeChartCanvas.width,homeChartCanvas.height);
+  const homeChartDataUrl=homeChartCanvas.toDataURL('image/png');
   const recent=getSortedVisitRows((state.bab6&&state.bab6.rows)||[],state.bab4.monthLabel).slice(-3).reverse();
   const recentHtml=recent.length?recent.map(r=>'<div class="rm-recent-row"><div><strong style="font-size:12px;color:#344B59">'+esc(r.tanggal||'Tanggal belum diisi')+'</strong><div class="rm-bento-sub">'+esc(r.lokasi||'Lokasi belum diisi')+' · '+esc(r.waktu||'')+'</div><div class="rm-bento-sub" style="margin-top:4px">'+esc(r.uraian||'Tidak ada uraian')+'</div></div><span style="font-size:10px;color:#82919A;white-space:nowrap">Kunjungan</span></div>').join(''):'<div class="rm-bento-sub" style="padding:16px 0">Belum ada catatan kunjungan pada periode ini.</div>';
   return '<div class="rm-bento-wrap">'+
@@ -5172,7 +5177,7 @@ function rmRenderHome(){
     '<div class="rm-home-grid">'+
       '<div role="button" tabindex="0" aria-label="Buka analisis pendapatan" class="rm-bento-panel rm-bento-blue rm-home-revenue" style="padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between" onclick="rmOpenRevenue()" onkeydown="rmRevenueCardKeydown(event)">'+
         '<div><div class="rm-bento-kicker" style="color:#557487">PENDAPATAN REGIONAL</div><div style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;color:#29485C;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub" style="color:#577184;margin-top:5px">Total pendapatan periode ini</div></div>'+
-        '<div><svg viewBox="0 0 280 62" preserveAspectRatio="none"><polyline points="'+line+'"/></svg><div style="font-size:11px;font-weight:750;color:#3E6075">Buka analisis pendapatan ↗</div></div>'+
+        '<div><img src="'+homeChartDataUrl+'" alt="Grafik pendapatan mengikuti grafik PDF" style="display:block;width:100%;height:auto;object-fit:contain;border-radius:9px" /><div class="rm-revenue-open-hint" style="font-size:11px;font-weight:750;color:#3E6075;margin-top:7px">Buka analisis pendapatan</div></div>'+
       '</div>'+
       '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">MESIN</div><strong>'+machines+'</strong><div class="rm-bento-sub">Unit tercatat · Bab 2</div></div>'+
       '<div class="rm-bento-panel rm-stat rm-bento-neon" style="border-color:#A9E331"><div class="rm-bento-kicker" style="color:#53683A">KUNJUNGAN</div><strong style="color:#2E431E">'+visits+'</strong><div class="rm-bento-sub" style="color:#52683B">Catatan periode ini</div></div>'+
@@ -5286,6 +5291,14 @@ setViewMode=function(mode){
 
 /* Revenue card navigation and contextual Back action. */
 let rmRevenueReturnTarget='home';
+
+/* Refresh the Home tile after daily/branch income edits are closed. */
+const rm22CloseRevenueBase=closeRevInputModal;
+closeRevInputModal=function(){
+  rm22CloseRevenueBase();
+  if(activeTab==='home' && viewMode==='editor')renderEditor();
+};
+
 function rmOpenRevenue(){
   rmRevenueReturnTarget='home';
   switchTab('bab4');
