@@ -20,13 +20,17 @@ function rmEnsureDailyLocationData(){
   const days=Number(b4.daysInMonth)||31;
   if(!b4.dailyByLocation||typeof b4.dailyByLocation!=='object'||Array.isArray(b4.dailyByLocation))b4.dailyByLocation={};
   if(!b4.dailyLocationEntered||typeof b4.dailyLocationEntered!=='object'||Array.isArray(b4.dailyLocationEntered))b4.dailyLocationEntered={};
+  if(!b4.dailyLocationSource||typeof b4.dailyLocationSource!=='object'||Array.isArray(b4.dailyLocationSource))b4.dailyLocationSource={};
   rmRevenueLocationNames().forEach(loc=>{
     if(!Array.isArray(b4.dailyByLocation[loc]))b4.dailyByLocation[loc]=[];
     if(!Array.isArray(b4.dailyLocationEntered[loc]))b4.dailyLocationEntered[loc]=[];
+    if(!Array.isArray(b4.dailyLocationSource[loc]))b4.dailyLocationSource[loc]=[];
     while(b4.dailyByLocation[loc].length<days)b4.dailyByLocation[loc].push(0);
     while(b4.dailyLocationEntered[loc].length<days)b4.dailyLocationEntered[loc].push(false);
+    while(b4.dailyLocationSource[loc].length<days)b4.dailyLocationSource[loc].push('');
     if(b4.dailyByLocation[loc].length>days)b4.dailyByLocation[loc]=b4.dailyByLocation[loc].slice(0,days);
     if(b4.dailyLocationEntered[loc].length>days)b4.dailyLocationEntered[loc]=b4.dailyLocationEntered[loc].slice(0,days);
+    if(b4.dailyLocationSource[loc].length>days)b4.dailyLocationSource[loc]=b4.dailyLocationSource[loc].slice(0,days);
   });
 }
 
@@ -37,34 +41,90 @@ function rmGetDailyLocationModel(){
   const days=Number(b4.daysInMonth)||31;
   const legacy=Array.from({length:days},(_,i)=>Number((b4.dailyValues||[])[i])||0);
   const totalsByDay=[],completeByDay=[],enteredByDay=[],branchTotals={};
+  const derivedByDay=[],overLegacyByDay=[];
   locations.forEach(loc=>branchTotals[loc]=0);
-  let legacyUnallocatedTotal=0,completeDays=0,pendingDays=0;
+  let legacyUnallocatedTotal=0,completeDays=0,pendingDays=0,changed=false;
 
   for(let day=0;day<days;day++){
-    const entered=locations.filter(loc=>b4.dailyLocationEntered[loc]&&b4.dailyLocationEntered[loc][day]===true);
+    // Values tagged legacy-residual are calculated from the old regional daily total.
+    // Recalculate them whenever the manually entered other location changes.
+    const manualLocations=locations.filter(loc=>
+      b4.dailyLocationEntered[loc][day]===true &&
+      b4.dailyLocationSource[loc][day]!=='legacy-residual'
+    );
+    const autoLocations=locations.filter(loc=>
+      b4.dailyLocationEntered[loc][day]===true &&
+      b4.dailyLocationSource[loc][day]==='legacy-residual'
+    );
+    const missingLocations=locations.filter(loc=>
+      b4.dailyLocationEntered[loc][day]!==true ||
+      b4.dailyLocationSource[loc][day]==='legacy-residual'
+    );
+
+    let derived=false,overLegacy=false;
+    if(locations.length===2 && manualLocations.length===1 && missingLocations.length===1 && legacy[day]>0){
+      const missing=missingLocations[0];
+      const manualTotal=Number(b4.dailyByLocation[manualLocations[0]][day])||0;
+      const residual=legacy[day]-manualTotal;
+      if(residual>=0){
+        if(b4.dailyByLocation[missing][day]!==residual ||
+           b4.dailyLocationEntered[missing][day]!==true ||
+           b4.dailyLocationSource[missing][day]!=='legacy-residual'){
+          b4.dailyByLocation[missing][day]=residual;
+          b4.dailyLocationEntered[missing][day]=true;
+          b4.dailyLocationSource[missing][day]='legacy-residual';
+          changed=true;
+        }
+        derived=true;
+      }else{
+        // Never create a negative branch value. Leave the missing location for manual review.
+        if(b4.dailyLocationSource[missing][day]==='legacy-residual'){
+          b4.dailyByLocation[missing][day]=0;
+          b4.dailyLocationEntered[missing][day]=false;
+          b4.dailyLocationSource[missing][day]='';
+          changed=true;
+        }
+        overLegacy=true;
+      }
+    }else if(autoLocations.length){
+      // If the original regional daily amount or branch input was cleared,
+      // remove the old computed residual so it cannot become stale.
+      autoLocations.forEach(loc=>{
+        b4.dailyByLocation[loc][day]=0;
+        b4.dailyLocationEntered[loc][day]=false;
+        b4.dailyLocationSource[loc][day]='';
+        changed=true;
+      });
+    }
+
+    const entered=locations.filter(loc=>b4.dailyLocationEntered[loc][day]===true);
     const complete=entered.length===locations.length;
     let branchSum=0;
     locations.forEach(loc=>{
-      const v=Number((b4.dailyByLocation[loc]||[])[day])||0;
+      const v=Number(b4.dailyByLocation[loc][day])||0;
       branchSum+=v;
       if(complete)branchTotals[loc]+=v;
     });
     completeByDay[day]=complete;
     enteredByDay[day]=entered.length;
+    derivedByDay[day]=derived;
+    overLegacyByDay[day]=overLegacy;
+
     if(complete){
       totalsByDay[day]=branchSum;
       completeDays++;
     }else{
       totalsByDay[day]=legacy[day];
       if(legacy[day]>0)legacyUnallocatedTotal+=legacy[day];
-      if(entered.length>0)pendingDays++;
+      if(entered.length>0||overLegacy)pendingDays++;
     }
   }
 
+  if(changed)saveState();
   const grandTotal=totalsByDay.reduce((a,b)=>a+(Number(b)||0),0);
   const lastInputDay=totalsByDay.reduce((last,v,i)=>(Number(v)||0)>0?i+1:last,0);
   return {
-    locations,days,legacy,totalsByDay,completeByDay,enteredByDay,
+    locations,days,legacy,totalsByDay,completeByDay,enteredByDay,derivedByDay,overLegacyByDay,
     branchTotals,legacyUnallocatedTotal,completeDays,pendingDays,grandTotal,lastInputDay
   };
 }
@@ -114,9 +174,11 @@ function rmSetLocationDaily(loc,idx,rawValue){
   if(raw===''){
     b4.dailyByLocation[name][day]=0;
     b4.dailyLocationEntered[name][day]=false;
+    b4.dailyLocationSource[name][day]='';
   }else{
     b4.dailyByLocation[name][day]=Math.max(0,Number(raw)||0);
     b4.dailyLocationEntered[name][day]=true;
+    b4.dailyLocationSource[name][day]='manual';
   }
   saveState();
   renderPreview();
@@ -151,6 +213,8 @@ function rmRevenueMonthName(){
 }
 
 function rmRevenueDailyStatusHtml(model,day){
+  if(model.overLegacyByDay&&model.overLegacyByDay[day])return '<span class="rm-rev-status pending">Input lokasi melebihi total lama · cek angka</span>';
+  if(model.completeByDay[day]&&model.derivedByDay&&model.derivedByDay[day])return '<span class="rm-rev-status complete">Mall BTM disinkronkan dari total lama</span>';
   if(model.completeByDay[day])return '<span class="rm-rev-status complete">Lengkap '+model.locations.length+'/'+model.locations.length+'</span>';
   const entered=model.enteredByDay[day]||0;
   if(entered>0){
@@ -173,9 +237,13 @@ function rmRevenueDailyRowsHtml(model){
       return '<td><input class="rm-revenue-day-input" type="number" min="0" inputmode="numeric" placeholder="—" value="'+esc(value)+'" onchange="rmSetLocationDaily('+arg+','+day+',this.value)" aria-label="'+esc(loc)+' tanggal '+(day+1)+'" /></td>';
     }).join('');
     const weekday=new Date(month.year,month.monthIdx,day+1).toLocaleDateString('id-ID',{weekday:'short'});
-    const legacyNote=(!model.completeByDay[day]&&model.legacy[day]>0)
-      ? '<div class="rm-revenue-legacy-note">Total regional lama '+formatRp(model.legacy[day])+' masih dipakai sampai semua lokasi dikonfirmasi.</div>'
-      : '';
+    const legacyNote=(model.overLegacyByDay&&model.overLegacyByDay[day])
+      ? '<div class="rm-revenue-legacy-note warning">Input lokasi melebihi total regional lama '+formatRp(model.legacy[day])+'. Periksa kedua nominal sebelum menyimpan.</div>'
+      : ((model.completeByDay[day]&&model.derivedByDay&&model.derivedByDay[day])
+        ? '<div class="rm-revenue-legacy-note">Nilai Mall BTM dihitung otomatis dari total regional lama dikurangi Bogor Junction.</div>'
+        : ((!model.completeByDay[day]&&model.legacy[day]>0)
+          ? '<div class="rm-revenue-legacy-note">Total regional lama '+formatRp(model.legacy[day])+' masih dipakai sampai data lokasi lengkap.</div>'
+          : ''));
     html+='<tr><td class="rm-revenue-day-cell"><strong>'+(day+1)+'</strong><span>'+esc(weekday)+'</span></td>'+cells+
       '<td class="rm-revenue-total-cell"><strong>'+formatRp(model.totalsByDay[day]||0)+'</strong>'+rmRevenueDailyStatusHtml(model,day)+legacyNote+'</td></tr>';
   }
