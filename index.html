@@ -955,6 +955,16 @@ body>#main-grid>#editor-panel>#editor-content{
 @media print{.rm-back-button,.rm-editor-back-wrap{display:none!important}}
 </style>
 
+
+<style id="rm22-revenue-click-fix-style">
+.rm-home-revenue{cursor:pointer;position:relative;text-decoration:none;color:inherit}
+.rm-home-revenue:focus-visible{outline:3px solid #9BE52E;outline-offset:3px}
+.rm-home-revenue:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(52,83,101,.11)}
+.rm-home-revenue:active{transform:translateY(0)}
+.rm-revenue-open-hint{display:inline-flex;align-items:center;gap:7px}
+.rm-revenue-open-hint:after{content:"";width:6px;height:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5160,10 +5170,10 @@ function rmRenderHome(){
       '<div class="rm-bento-sub" style="background:#F8FAFB;border:1px solid #D5E0E5;padding:9px 13px;border-radius:999px">● '+saveText+'</div>'+
     '</div>'+
     '<div class="rm-home-grid">'+
-      '<button type="button" class="rm-bento-panel rm-bento-blue rm-home-revenue" style="padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between" onclick="switchTab(\'bab4\')">'+
+      '<div role="button" tabindex="0" aria-label="Buka analisis pendapatan" class="rm-bento-panel rm-bento-blue rm-home-revenue" style="padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between" onclick="rmOpenRevenue()" onkeydown="rmRevenueCardKeydown(event)">'+
         '<div><div class="rm-bento-kicker" style="color:#557487">PENDAPATAN REGIONAL</div><div style="font-size:clamp(27px,4vw,38px);font-weight:850;letter-spacing:-.05em;color:#29485C;margin-top:11px">'+formatRp(revenue)+'</div><div class="rm-bento-sub" style="color:#577184;margin-top:5px">Total pendapatan periode ini</div></div>'+
         '<div><svg viewBox="0 0 280 62" preserveAspectRatio="none"><polyline points="'+line+'"/></svg><div style="font-size:11px;font-weight:750;color:#3E6075">Buka analisis pendapatan ↗</div></div>'+
-      '</button>'+
+      '</div>'+
       '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">MESIN</div><strong>'+machines+'</strong><div class="rm-bento-sub">Unit tercatat · Bab 2</div></div>'+
       '<div class="rm-bento-panel rm-stat rm-bento-neon" style="border-color:#A9E331"><div class="rm-bento-kicker" style="color:#53683A">KUNJUNGAN</div><strong style="color:#2E431E">'+visits+'</strong><div class="rm-bento-sub" style="color:#52683B">Catatan periode ini</div></div>'+
       '<div class="rm-bento-panel rm-stat"><div class="rm-bento-kicker">LOKASI</div><strong>'+branches+'</strong><div class="rm-bento-sub">Cabang laporan aktif</div></div>'+
@@ -5271,6 +5281,44 @@ setViewMode=function(mode){
   rm22SetViewModeBeforeBack(mode);
   rmEnsurePreviewBack();
   rmUpdateDock();
+};
+
+
+/* Revenue card navigation and contextual Back action. */
+let rmRevenueReturnTarget='home';
+function rmOpenRevenue(){
+  rmRevenueReturnTarget='home';
+  switchTab('bab4');
+}
+function rmRevenueCardKeydown(event){
+  if(event && (event.key==='Enter'||event.key===' ')){
+    event.preventDefault();
+    rmOpenRevenue();
+  }
+}
+const rm22OpenDataTabBase=rmOpenDataTab;
+rmOpenDataTab=function(id){
+  if(id==='bab4')rmRevenueReturnTarget='data';
+  rm22OpenDataTabBase(id);
+};
+const rm22NavBase=rmNav;
+rmNav=function(target){
+  if(target==='revenue'){rmOpenRevenue();return;}
+  return rm22NavBase(target);
+};
+rmGoBack=function(){
+  if(viewMode==='preview'){setViewMode('editor');return;}
+  if(activeTab==='bab4'){switchTab(rmRevenueReturnTarget||'home');return;}
+  if(activeTab==='data'){switchTab('home');return;}
+  if(activeTab!=='home'){switchTab('data');return;}
+};
+rmBackMarkup=function(){
+  const toHome=activeTab==='data'||(activeTab==='bab4'&&rmRevenueReturnTarget==='home');
+  const label=toHome?'Kembali ke Home':'Kembali ke Data';
+  const context=activeTab==='bab4'?(toHome?'RINGKASAN REGIONAL':'DAFTAR BAGIAN LAPORAN'):(activeTab==='data'?'BERANDA REGIONAL':'DAFTAR BAGIAN LAPORAN');
+  return '<div class="rm-editor-back-wrap"><button type="button" class="rm-back-button" onclick="rmGoBack()" aria-label="'+label+'">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'+
+    '<span>'+label+'</span></button><span class="rm-back-context">'+context+'</span></div>';
 };
 
     window.addEventListener('resize', applyPreviewScale);
