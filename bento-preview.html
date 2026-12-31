@@ -4994,7 +4994,7 @@ function rmUpdateDock(){
   if(!dock)return;
   const selected = viewMode==='preview' ? 'preview' :
     activeTab==='home' ? 'home' :
-    activeTab==='data' || ['info','bab1','bab2','bab3','bab5','bab7','bab8','galeri'].includes(activeTab) ? 'data' :
+    activeTab==='data' || ['info','bab1','bab2','bab3','bab5','bab6','bab7','bab8','galeri'].includes(activeTab) ? 'data' :
     activeTab==='bab4' ? 'revenue' : '';
   dock.querySelectorAll('[data-rm-dock]').forEach(btn=>{
     const on=btn.getAttribute('data-rm-dock')===selected;
