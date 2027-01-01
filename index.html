@@ -5492,7 +5492,123 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 
     function exportDOCFallback() {
       const content = document.getElementById('a4-print-area').innerHTML;
-      const html = '<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%;}th,td{border:1px solid #999;padding:4px;font-size:10pt;vertical-align:top;}</style></head><body>' + content + '</body></html>';
+      const html = '<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%;}th,td{border:1px solid #999;padding:4px;font-size:10pt;vertical-align:top;}</style>
+  <style id="rm22-ui-refinement-2027">
+    /* One corner language: compact controls, softer content surfaces. */
+    :root {
+      --rm22-radius-control: 10px;
+      --rm22-radius-action: 13px;
+      --rm22-radius-panel: 16px;
+      --rm22-shadow-panel: 0 2px 8px rgba(35, 43, 50, .055);
+      --rm22-shadow-float: 0 8px 24px rgba(35, 43, 50, .12);
+    }
+
+    #editor-content .rm-bento-panel,
+    #editor-content .rm-revenue-panel,
+    #editor-content .rm-revenue-card,
+    #editor-content .rm-bento-module,
+    #editor-content .rm-bento-action,
+    #editor-content .rm-back-button,
+    #editor-content .rm-activity-more {
+      border-radius: var(--rm22-radius-action) !important;
+    }
+    #editor-content .rm-bento-panel {
+      border-radius: var(--rm22-radius-panel) !important;
+      box-shadow: var(--rm22-shadow-panel) !important;
+    }
+    #editor-content .rm-bento-module,
+    #editor-content .rm-bento-action {
+      box-shadow: 0 1px 3px rgba(35, 43, 50, .045) !important;
+    }
+    #editor-content .rm-bento-module:hover,
+    #editor-content .rm-bento-action:hover {
+      box-shadow: 0 3px 10px rgba(35, 43, 50, .085) !important;
+    }
+
+    /* Icons share a single visual weight and optical size. */
+    #editor-content .rm-bento-action svg,
+    #editor-content .rm-bento-module svg,
+    #rm-bottom-dock .rm-dock-btn svg,
+    #rm-bottom-dock .rm-dock-primary svg,
+    .rm-back-button svg {
+      width: 21px !important;
+      height: 21px !important;
+      flex: 0 0 21px;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #editor-content .rm-bento-module .rm-module-icon {
+      width: 29px !important;
+      height: 29px !important;
+      flex-basis: 29px;
+      stroke-width: 1.65;
+    }
+    #rm-bottom-dock .rm-dock-primary svg {
+      width: 22px !important;
+      height: 22px !important;
+      flex-basis: 22px;
+    }
+
+    /* Softer elevation; keep focus and active states visible. */
+    #rm-bottom-dock {
+      box-shadow: 0 3px 9px rgba(35, 43, 50, .09),
+                  0 12px 28px rgba(35, 43, 50, .12) !important;
+      border-color: rgba(190, 205, 214, .68) !important;
+    }
+    #rm-bottom-dock .rm-dock-primary {
+      box-shadow: 0 2px 5px rgba(35, 43, 50, .12),
+                  0 5px 12px rgba(182, 255, 56, .13) !important;
+    }
+    #editor-content .rm-activity-dialog,
+    #quick-visit-modal > div,
+    #rev-modal > div,
+    #new-period-modal > div {
+      box-shadow: 0 10px 30px rgba(35, 43, 50, .14) !important;
+    }
+
+    /* The complete visible control is the hit target, not just its label/icon. */
+    #editor-content .rm-bento-action,
+    #editor-content .rm-bento-module {
+      width: 100%;
+      min-height: 48px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #editor-content .rm-bento-module { min-height: 112px; }
+    #rm-bottom-dock .rm-dock-btn {
+      min-width: 52px;
+      min-height: 48px;
+      touch-action: manipulation;
+    }
+    #editor-content button,
+    body > header button,
+    #preview-panel button {
+      touch-action: manipulation;
+    }
+    #editor-content button:focus-visible,
+    #rm-bottom-dock button:focus-visible,
+    body > header button:focus-visible {
+      outline: 2px solid #6D9D45 !important;
+      outline-offset: 3px;
+    }
+    @media (hover: none) {
+      #editor-content .rm-bento-action:hover,
+      #editor-content .rm-bento-module:hover {
+        transform: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #editor-content .rm-bento-action,
+      #editor-content .rm-bento-module,
+      #rm-bottom-dock .rm-dock-btn {
+        transition: none !important;
+      }
+    }
+  </style>
+
+</head><body>' + content + '</body></html>';
       const blob = new Blob([html], { type: 'application/msword' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
