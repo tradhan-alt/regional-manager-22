@@ -98,8 +98,7 @@ function rmGetDailyLocationModel(){
   rmEnsureDailyLocationData();
   const locations=rmRevenueLocationNames();
   const days=Number(b4.daysInMonth)||31;
-  // Grafik hanya memakai penjualan harian yang dicatat per lokasi. Data grafik manual lama tetap tersimpan, tetapi tidak lagi menjadi sumber grafik.
-  const legacy=Array.from({length:days},()=>0);
+  const legacy=Array.from({length:days},(_,i)=>Number((b4.dailyValues||[])[i])||0);
   const totalsByDay=[],completeByDay=[],enteredByDay=[],branchTotals={};
   const derivedByDay=[],overLegacyByDay=[];
   locations.forEach(loc=>branchTotals[loc]=0);
@@ -163,18 +162,20 @@ function rmGetDailyLocationModel(){
     locations.forEach(loc=>{
       const v=Number(b4.dailyByLocation[loc][day])||0;
       branchSum+=v;
-      if(b4.dailyLocationEntered[loc][day]===true)branchTotals[loc]+=v;
+      if(complete)branchTotals[loc]+=v;
     });
     completeByDay[day]=complete;
     enteredByDay[day]=entered.length;
     derivedByDay[day]=derived;
     overLegacyByDay[day]=overLegacy;
 
-    totalsByDay[day]=branchSum;
     if(complete){
+      totalsByDay[day]=branchSum;
       completeDays++;
-    }else if(entered.length>0||overLegacy){
-      pendingDays++;
+    }else{
+      totalsByDay[day]=legacy[day];
+      if(legacy[day]>0)legacyUnallocatedTotal+=legacy[day];
+      if(entered.length>0||overLegacy)pendingDays++;
     }
   }
 
@@ -211,33 +212,17 @@ const rm22HomeChartBeforeLocationRollup=rmBuildHomeRevenueGraphSvg;
 rmBuildHomeRevenueGraphSvg=function(){
   const b4=state.bab4;
   const original=Array.isArray(b4.dailyValues)?b4.dailyValues:null;
-  const oldCompare=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:null;
-  const oldShow=b4.showCompareLine;
   b4.dailyValues=getRevenueTotals().effectiveDailyValues.slice();
-  b4.compareDailyValues=new Array(Number(b4.daysInMonth)||31).fill(0);
-  b4.showCompareLine=false;
   try{return rm22HomeChartBeforeLocationRollup();}
-  finally{
-    if(original)b4.dailyValues=original;else delete b4.dailyValues;
-    if(oldCompare)b4.compareDailyValues=oldCompare;else delete b4.compareDailyValues;
-    b4.showCompareLine=oldShow;
-  }
+  finally{if(original)b4.dailyValues=original;else delete b4.dailyValues;}
 };
 const rm22PdfChartBeforeLocationRollup=renderGrafikPendapatanToPNG;
 renderGrafikPendapatanToPNG=function(){
   const b4=state.bab4;
   const original=Array.isArray(b4.dailyValues)?b4.dailyValues:null;
-  const oldCompare=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:null;
-  const oldShow=b4.showCompareLine;
   b4.dailyValues=getRevenueTotals().effectiveDailyValues.slice();
-  b4.compareDailyValues=new Array(Number(b4.daysInMonth)||31).fill(0);
-  b4.showCompareLine=false;
   try{return rm22PdfChartBeforeLocationRollup();}
-  finally{
-    if(original)b4.dailyValues=original;else delete b4.dailyValues;
-    if(oldCompare)b4.compareDailyValues=oldCompare;else delete b4.compareDailyValues;
-    b4.showCompareLine=oldShow;
-  }
+  finally{if(original)b4.dailyValues=original;else delete b4.dailyValues;}
 };
 
 function rmSetLocationDaily(loc,idx,rawValue){
@@ -485,7 +470,7 @@ function rmRenderRevenuePage(){
     '<section class="rm-revenue-hero"><div class="rm-revenue-kicker">GRAND TOTAL REGIONAL · '+esc(rmRevenueMonthName()).toUpperCase()+'</div><div class="rm-revenue-grand">'+formatRp(total>0?total:(Number(rev.catGrand)||0))+'</div><div class="rm-revenue-hero-sub">'+(total>0?'Total input harian gabungan seluruh lokasi':'Belum ada input harian; total kategori Bab 4 ditampilkan sebagai referensi')+'</div>'+rmRevenueComparisonHtml(rev)+
       '<div class="rm-revenue-hero-actions"><button type="button" onclick="rmCopyRevenueWhatsApp()">Salin rekap WhatsApp</button><button type="button" onclick="rmExportRevenueCSV(\'daily\')">Export harian CSV</button><button type="button" onclick="rmExportRevenueCSV(\'monthly\')">Export bulanan CSV</button><button type="button" onclick="switchTab(\'bab4\')">Kelola input harian</button></div></section>'+
     '<section class="rm-revenue-branch-grid">'+branchCards+'</section>'+
-    '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">GRAFIK KUMULATIF</span><h2>Pergerakan pendapatan</h2></div><span class="rm-revenue-section-meta">'+esc(rmRevenueMonthName())+'</span></div><div class="rm-revenue-chart-wrap">'+rmBuildHomeRevenueGraphSvg()+'</div><div class="rm-revenue-chart-legend"><span><i class="current"></i> Total Mall BTM + Bogor Junction</span></div>'+legacy+'</section>'+
+    '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">GRAFIK KUMULATIF</span><h2>Pergerakan pendapatan</h2></div><span class="rm-revenue-section-meta">'+esc(rmRevenueMonthName())+'</span></div><div class="rm-revenue-chart-wrap">'+rmBuildHomeRevenueGraphSvg()+'</div><div class="rm-revenue-chart-legend"><span><i class="current"></i> Bulan berjalan</span><span><i class="compare"></i> Bulan pembanding</span></div>'+legacy+'</section>'+
     '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">STATUS INPUT LOKASI</span><h2>Kelengkapan penjualan harian</h2><p>'+model.completeDays+' tanggal sudah dikonfirmasi oleh semua lokasi. '+model.pendingDays+' tanggal masih menunggu input lokasi.</p></div></div>'+pending+
       '<div class="rm-revenue-input-foot">Input dan koreksi penjualan harian dilakukan di halaman kerja Bab 4. Halaman ini khusus untuk rekap, analisis, dan ekspor.</div></section>'+
     '<section class="rm-revenue-analysis-grid"><div class="rm-revenue-panel"><div class="rm-revenue-kicker">ANALISIS TREN</div><h2>Performa bulan berjalan</h2>'+trend+
@@ -498,11 +483,6 @@ function rmRenderRevenuePage(){
 
 function rmInstallRevenueWorkspace(){
   rmInstallRevenueWorkspaceCss();
-  // The old standalone chart-input and comparison tabs are retired. Keep only branch metadata/settings.
-  const oldOpenRevenueInputModal=openRevInputModal;
-  openRevInputModal=function(){revModalTab='tampilan';oldOpenRevenueInputModal('tampilan');};
-  const tabs=document.getElementById('rev-modal-tabs');
-  if(tabs)tabs.style.display='none';
   const oldRenderEditor=renderEditor;
   renderEditor=function(){
     if(activeTab==='revenue'){
