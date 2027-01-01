@@ -4014,7 +4014,8 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 
     function updateDailyValue(idx, val) {
       ensureDailyLength(state.bab4);
-      const amount = Math.max(0, Number(val) || 0);
+      const parsedAmount = parseBulkAmountToken(val);
+      const amount = Math.max(0, parsedAmount === null ? 0 : parsedAmount);
       state.bab4.dailyValues[idx] = amount;
       // When a later day receives an amount, include that day in the report cutoff.
       if (amount > 0) {
@@ -4034,13 +4035,14 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
     }
 
     function parseBulkAmountToken(raw) {
-      let s = String(raw || '').replace(/rp\.?/gi, '').trim();
-      if (!s) return null;
-      // Handle format Indonesia 5.250.000 atau 5,250,000
-      s = s.replace(/[.,](?=\d{3}(\D|$))/g, '');
-      s = s.replace(/[^\d]/g, '');
-      if (!s) return null;
-      return parseInt(s, 10) || 0;
+      const source = String(raw === undefined || raw === null ? '' : raw).trim();
+      if (!source) return null;
+      // Rupiah tidak memakai angka desimal pada input harian. Titik/koma/spasi
+      // diperlakukan sebagai pemisah ribuan agar paste dari Excel/WhatsApp aman.
+      const digits = source.replace(/rp\.?/gi, '').replace(/[^\d]/g, '');
+      if (!digits) return null;
+      const amount = Number(digits);
+      return Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
     }
 
     function applyBulkDailyPaste() {
@@ -4137,7 +4139,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
         const dayInputs = b4.dailyValues.map((v, idx) => {
           return '<div class="border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50">'
             + '<label class="block text-[9px] font-bold text-slate-500">Tgl ' + (idx + 1) + '</label>'
-            + '<input type="number" min="0" value="' + (Number(v) || 0) + '" oninput="updateDailyValue(' + idx + ', this.value)" class="w-full text-[11px] font-mono font-semibold bg-white border border-slate-300 rounded px-1.5 py-0.5 mt-0.5" />'
+            + '<input type="text" inputmode="decimal" autocomplete="off" value="' + ((Number(v) || 0).toLocaleString('id-ID')) + '" oninput="updateDailyValue(' + idx + ', this.value)" class="w-full text-[11px] font-mono font-semibold bg-white border border-slate-300 rounded px-1.5 py-0.5 mt-0.5" />'
             + '</div>';
         }).join('');
 
