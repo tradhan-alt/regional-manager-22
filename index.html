@@ -5878,7 +5878,7 @@ function rmGetHomeRevenueMetrics(){
   const rev=getRevenueTotals();
   const b4=state.bab4||{};
   const currentDaily=Number(rev.dailyCutoffSum)||0;
-  const total=currentDaily>0?currentDaily:(Number(rev.catGrand)||0);
+  const total=Number(rev.catGrand)||0;
 
   // Compare daily input against the prior month over the same number of elapsed days.
   const previousValues=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:[];
@@ -5912,9 +5912,9 @@ function rmGetHomeRevenueMetrics(){
     previousDaily:previousDaily,
     comparisonHtml:comparisonHtml,
     categoryDetails:categoryDetails,
-    primaryLabel:currentDaily>0
-      ? 'Akumulasi input harian · s/d tgl '+cutoff
-      : (rev.catGrand>0?'Total kategori cabang · input harian belum diisi':'Belum ada input pendapatan')
+    primaryLabel:rev.catGrand>0
+      ? 'Total kategori seluruh cabang'
+      : (currentDaily>0?'Input harian tersedia · total kategori belum diisi':'Belum ada input pendapatan')
   };
 }
 
