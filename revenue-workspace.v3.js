@@ -24,6 +24,19 @@ function rmRevenueLocationNames(){
   return names.length?names:['Mall BTM','Bogor Junction'];
 }
 
+function rmParseRevenueAmount(rawValue){
+  const raw=String(rawValue===undefined||rawValue===null?'':rawValue).trim();
+  if(!raw)return 0;
+  const digits=raw.replace(/rp\.?/gi,'').replace(/[^\d]/g,'');
+  if(!digits)return 0;
+  const amount=Number(digits);
+  return Number.isFinite(amount)?Math.max(0,Math.round(amount)):0;
+}
+
+function rmFormatRevenueInput(value){
+  return (Number(value)||0).toLocaleString('id-ID');
+}
+
 function rmEnsureDailyLocationData(){
   const b4=state.bab4;
   ensureDailyLength(b4);
@@ -222,7 +235,7 @@ function rmSetLocationDaily(loc,idx,rawValue){
     b4.dailyLocationEntered[name][day]=false;
     b4.dailyLocationSource[name][day]='';
   }else{
-    b4.dailyByLocation[name][day]=Math.max(0,Number(raw)||0);
+    b4.dailyByLocation[name][day]=rmParseRevenueAmount(raw);
     b4.dailyLocationEntered[name][day]=true;
     b4.dailyLocationSource[name][day]='manual';
   }
@@ -279,8 +292,8 @@ function rmRevenueDailyRowsHtml(model){
     const cells=model.locations.map(loc=>{
       const arg=JSON.stringify(loc).replace(/"/g,'&quot;');
       const entered=!!(b4.dailyLocationEntered[loc]&&b4.dailyLocationEntered[loc][day]===true);
-      const value=entered?String(Number((b4.dailyByLocation[loc]||[])[day])||0):'';
-      return '<td><input class="rm-revenue-day-input" type="number" min="0" inputmode="numeric" placeholder="—" value="'+esc(value)+'" onchange="rmSetLocationDaily('+arg+','+day+',this.value)" aria-label="'+esc(loc)+' tanggal '+(day+1)+'" /></td>';
+      const value=entered?rmFormatRevenueInput((b4.dailyByLocation[loc]||[])[day]):'';
+      return '<td><input class="rm-revenue-day-input" type="text" inputmode="decimal" autocomplete="off" placeholder="—" value="'+esc(value)+'" onchange="rmSetLocationDaily('+arg+','+day+',this.value)" aria-label="'+esc(loc)+' tanggal '+(day+1)+'" /></td>';
     }).join('');
     const weekday=new Date(month.year,month.monthIdx,day+1).toLocaleDateString('id-ID',{weekday:'short'});
     const legacyNote=(model.overLegacyByDay&&model.overLegacyByDay[day])
