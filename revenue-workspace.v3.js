@@ -200,7 +200,7 @@ getRevenueTotals=function(){
     effectiveDailyValues:model.totalsByDay.slice(),
     dailySum:model.grandTotal,
     dailyCutoffSum:dailyCutoffSum,
-    heroTotal:dailyCutoffSum>0?dailyCutoffSum:(Number(base.catGrand)||0),
+    heroTotal:Number(base.catGrand)||0,
     todayVal:Number(model.totalsByDay[cutoff-1])||0,
     cutoffDay:cutoff,
     locationDailyModel:model
@@ -452,7 +452,7 @@ function rmRenderRevenuePage(){
   rmInstallRevenueWorkspaceCss();
   const rev=getRevenueTotals();
   const model=rmGetDailyLocationModel();
-  const total=Number(rev.dailySum)||0;
+  const total=Number(rev.catGrand)||0;
   const analysis=rmRevenueAnalysis(model,rev);
   const categories=[['GM',rev.gm],['JnF',rev.jnf],['Aqua Park',rev.aqua],['Coin',rev.coin]].filter(x=>Number(x[1])>0);
   const branchCards=model.locations.map(loc=>
@@ -467,7 +467,7 @@ function rmRenderRevenuePage(){
   return '<div class="rm-revenue-page">'+
     '<div class="rm-revenue-page-head"><div><button type="button" class="rm-back-button" onclick="switchTab(\'home\')">← Kembali ke Home</button><div class="rm-revenue-kicker" style="margin-top:14px">REGIONAL MANAGER · REKAP OPERASIONAL</div><h1>Rekap Pendapatan</h1><p>Ringkasan penjualan semua lokasi pada periode terpilih.</p></div>'+
     '<label class="rm-revenue-period-select"><span>Periode tersedia</span><select onchange="rmSelectRevenuePeriod(this.value)">'+rmPeriodOptionsHtml()+'</select></label></div>'+
-    '<section class="rm-revenue-hero"><div class="rm-revenue-kicker">GRAND TOTAL REGIONAL · '+esc(rmRevenueMonthName()).toUpperCase()+'</div><div class="rm-revenue-grand">'+formatRp(total>0?total:(Number(rev.catGrand)||0))+'</div><div class="rm-revenue-hero-sub">'+(total>0?'Total input harian gabungan seluruh lokasi':'Belum ada input harian; total kategori Bab 4 ditampilkan sebagai referensi')+'</div>'+rmRevenueComparisonHtml(rev)+
+    '<section class="rm-revenue-hero"><div class="rm-revenue-kicker">GRAND TOTAL REGIONAL · '+esc(rmRevenueMonthName()).toUpperCase()+'</div><div class="rm-revenue-grand">'+formatRp(total>0?total:(Number(rev.catGrand)||0))+'</div><div class="rm-revenue-hero-sub">'+(total>0?'Total kategori GM, JnF, Aqua Park, dan Coin seluruh cabang':'Belum ada data kategori pendapatan')+'</div>'+rmRevenueComparisonHtml(rev)+
       '<div class="rm-revenue-hero-actions"><button type="button" onclick="rmCopyRevenueWhatsApp()">Salin rekap WhatsApp</button><button type="button" onclick="rmExportRevenueCSV(\'daily\')">Export harian CSV</button><button type="button" onclick="rmExportRevenueCSV(\'monthly\')">Export bulanan CSV</button><button type="button" onclick="switchTab(\'bab4\')">Kelola input harian</button></div></section>'+
     '<section class="rm-revenue-branch-grid">'+branchCards+'</section>'+
     '<section class="rm-revenue-panel"><div class="rm-revenue-section-head"><div><span class="rm-revenue-kicker">GRAFIK KUMULATIF</span><h2>Pergerakan pendapatan</h2></div><span class="rm-revenue-section-meta">'+esc(rmRevenueMonthName())+'</span></div><div class="rm-revenue-chart-wrap">'+rmBuildHomeRevenueGraphSvg()+'</div><div class="rm-revenue-chart-legend"><span><i class="current"></i> Bulan berjalan</span><span><i class="compare"></i> Bulan pembanding</span></div>'+legacy+'</section>'+
