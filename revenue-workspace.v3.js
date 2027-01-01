@@ -98,7 +98,8 @@ function rmGetDailyLocationModel(){
   rmEnsureDailyLocationData();
   const locations=rmRevenueLocationNames();
   const days=Number(b4.daysInMonth)||31;
-  const legacy=Array.from({length:days},(_,i)=>Number((b4.dailyValues||[])[i])||0);
+  // Grafik hanya memakai penjualan harian yang dicatat per lokasi. Data grafik manual lama tetap tersimpan, tetapi tidak lagi menjadi sumber grafik.
+  const legacy=Array.from({length:days},()=>0);
   const totalsByDay=[],completeByDay=[],enteredByDay=[],branchTotals={};
   const derivedByDay=[],overLegacyByDay=[];
   locations.forEach(loc=>branchTotals[loc]=0);
@@ -162,20 +163,18 @@ function rmGetDailyLocationModel(){
     locations.forEach(loc=>{
       const v=Number(b4.dailyByLocation[loc][day])||0;
       branchSum+=v;
-      if(complete)branchTotals[loc]+=v;
+      if(b4.dailyLocationEntered[loc][day]===true)branchTotals[loc]+=v;
     });
     completeByDay[day]=complete;
     enteredByDay[day]=entered.length;
     derivedByDay[day]=derived;
     overLegacyByDay[day]=overLegacy;
 
+    totalsByDay[day]=branchSum;
     if(complete){
-      totalsByDay[day]=branchSum;
       completeDays++;
-    }else{
-      totalsByDay[day]=legacy[day];
-      if(legacy[day]>0)legacyUnallocatedTotal+=legacy[day];
-      if(entered.length>0||overLegacy)pendingDays++;
+    }else if(entered.length>0||overLegacy){
+      pendingDays++;
     }
   }
 
@@ -212,17 +211,33 @@ const rm22HomeChartBeforeLocationRollup=rmBuildHomeRevenueGraphSvg;
 rmBuildHomeRevenueGraphSvg=function(){
   const b4=state.bab4;
   const original=Array.isArray(b4.dailyValues)?b4.dailyValues:null;
+  const oldCompare=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:null;
+  const oldShow=b4.showCompareLine;
   b4.dailyValues=getRevenueTotals().effectiveDailyValues.slice();
+  b4.compareDailyValues=new Array(Number(b4.daysInMonth)||31).fill(0);
+  b4.showCompareLine=false;
   try{return rm22HomeChartBeforeLocationRollup();}
-  finally{if(original)b4.dailyValues=original;else delete b4.dailyValues;}
+  finally{
+    if(original)b4.dailyValues=original;else delete b4.dailyValues;
+    if(oldCompare)b4.compareDailyValues=oldCompare;else delete b4.compareDailyValues;
+    b4.showCompareLine=oldShow;
+  }
 };
 const rm22PdfChartBeforeLocationRollup=renderGrafikPendapatanToPNG;
 renderGrafikPendapatanToPNG=function(){
   const b4=state.bab4;
   const original=Array.isArray(b4.dailyValues)?b4.dailyValues:null;
+  const oldCompare=Array.isArray(b4.compareDailyValues)?b4.compareDailyValues:null;
+  const oldShow=b4.showCompareLine;
   b4.dailyValues=getRevenueTotals().effectiveDailyValues.slice();
+  b4.compareDailyValues=new Array(Number(b4.daysInMonth)||31).fill(0);
+  b4.showCompareLine=false;
   try{return rm22PdfChartBeforeLocationRollup();}
-  finally{if(original)b4.dailyValues=original;else delete b4.dailyValues;}
+  finally{
+    if(original)b4.dailyValues=original;else delete b4.dailyValues;
+    if(oldCompare)b4.compareDailyValues=oldCompare;else delete b4.compareDailyValues;
+    b4.showCompareLine=oldShow;
+  }
 };
 
 function rmSetLocationDaily(loc,idx,rawValue){
@@ -483,6 +498,11 @@ function rmRenderRevenuePage(){
 
 function rmInstallRevenueWorkspace(){
   rmInstallRevenueWorkspaceCss();
+  // The old standalone chart-input and comparison tabs are retired. Keep only branch metadata/settings.
+  const oldOpenRevenueInputModal=openRevInputModal;
+  openRevInputModal=function(){revModalTab='tampilan';oldOpenRevenueInputModal('tampilan');};
+  const tabs=document.getElementById('rev-modal-tabs');
+  if(tabs)tabs.style.display='none';
   const oldRenderEditor=renderEditor;
   renderEditor=function(){
     if(activeTab==='revenue'){
