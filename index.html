@@ -1575,6 +1575,61 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
 </style>
 
   <link rel="stylesheet" href="./revenue-workspace.v2.css?v=2" />
+<style id="rm22-clean-header">
+/* Compact header: title, regional line and one status light only. */
+#header-app-title{
+  font-size:15px!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  letter-spacing:-.025em!important;
+  white-space:nowrap!important;
+}
+#header-reg-pill{
+  display:inline-flex!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  font-weight:650!important;
+  opacity:.88;
+}
+#header-reg-pill:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+#save-status-dot{
+  display:inline-block!important;
+  width:7px!important;height:7px!important;flex:0 0 7px!important;
+  border-radius:50%!important;
+  box-shadow:0 0 0 3px rgba(182,255,56,.18),0 0 9px rgba(182,255,56,.3)!important;
+}
+.rm-header-status-hidden{
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+#cloud-mode-badge{display:none!important}
+#open-sheet-link{
+  color:#25282D!important;
+  background:#E7E8EA!important;
+  border:1px solid #BFC5CB!important;
+  text-decoration:none!important;
+  min-height:27px!important;
+  white-space:nowrap!important;
+}
+#open-sheet-link:hover{
+  background:#F5F6F7!important;
+  border-color:#B6FF38!important;
+}
+@media(max-width:760px){
+  #header-app-title{font-size:13px!important}
+  #header-reg-pill{font-size:11px!important}
+  #cloud-period-wrap{max-width:calc(100vw - 130px)!important}
+  #cloud-period-wrap button,#open-sheet-link{font-size:10px!important;padding:4px 7px!important}
+}
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1584,16 +1639,12 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- Logo Game Master Ringkas -->
         <div id="header-gm-logo" onclick="switchTab('info')" title="Klik untuk atur Logo &amp; Regional" class="cursor-pointer shrink-0 bg-white/95 rounded-lg px-1.5 py-0.5 shadow-sm border border-sky-200/60 flex items-center justify-center h-9"></div>
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <h1 id="header-app-title" class="text-sm sm:text-base font-bold leading-tight truncate">Generator Laporan RM</h1>
-            <button type="button" id="header-reg-pill" onclick="switchTab('info')" title="Klik untuk mengubah Regional" class="px-2 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 text-[10px] font-bold transition">Reg Bogor &#9998;</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-            <span id="save-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <span id="save-status-text">Tersimpan otomatis (localStorage)</span>
-            <span id="cloud-mode-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold text-[10px]">Sheets</span>
-            <a id="open-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[10px] text-sky-300 hover:text-sky-200 underline">Buka Sheet</a>
+        <div class="min-w-0 flex flex-col items-start gap-0.5">
+          <h1 id="header-app-title" class="text-sm sm:text-base font-bold leading-tight truncate">Laporan Regional Manager</h1>
+          <div class="flex items-center gap-2">
+            <button type="button" id="header-reg-pill" onclick="switchTab('info')" title="Klik untuk mengubah Regional" class="text-xs font-semibold leading-tight transition">Reg 22 Bogor</button>
+            <span id="save-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" role="status" aria-label="Status koneksi"></span>
+            <span id="save-status-text" class="rm-header-status-hidden" aria-live="polite">Status penyimpanan</span>
           </div>
         </div>
       </div>
@@ -1603,6 +1654,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
         <div id="cloud-period-wrap" class="hidden items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-1 border border-slate-700">
           <select id="cloud-period-select" onchange="onCloudPeriodSelected(this.value)" class="bg-slate-800 text-white text-xs font-semibold outline-none pr-1 cursor-pointer"></select>
           <button type="button" onclick="pullStateFromCloud(true)" title="Tarik data terbaru dari Google Sheets" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition">Tarik</button>
+          <a id="open-sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-bold transition">Buka Sheet</a>
           <button type="button" onclick="syncStateToCloud(true)" title="Simpan ke Google Sheets sekarang" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">Sync</button>
         </div>
 
@@ -2095,7 +2147,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
       const pill = document.getElementById('header-reg-pill');
       if (pill) {
         const reg = getRegionalDisplay();
-        pill.innerHTML = esc(reg || 'Atur Regional') + ' &#9998;';
+        pill.textContent = 'Reg 22 Bogor';
       }
     }
 
