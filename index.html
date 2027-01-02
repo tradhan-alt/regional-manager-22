@@ -2827,7 +2827,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
             renderCloudUI();
             updateAll();
             setSaveStatus('Tersinkron ke Sheets (' + (srvTime ? srvTime.slice(11, 16) : 'OK') + ')', 'bg-emerald-400');
-            hydrateAllPeriodPhotos(true);
+            // Foto baru sudah tersimpan di photoDataCache; hindari tarik ulang semua foto periode.
             showToast('Data terbaru dari Google Sheets berhasil dimuat!');
           } else {
             pullStateFromCloud(true, false);
@@ -4531,7 +4531,11 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
         closeQuickVisitModal();
         activeTab = 'bab6';
         renderCloudUI();
-        updateAll();
+        updateHeaderUI();
+        renderTabs();
+        renderEditor();
+        // Preview A4 diperbarui setelah UI utama selesai agar tombol simpan cepat kembali responsif.
+        setTimeout(() => renderPreview(), 0);
         showToast('Kunjungan tersimpan' + (IS_GAS ? ' ke Google Sheets!' : '!') + ' (' + newRow.tanggal + ')');
       } catch (e) {
         showToast('Gagal simpan kunjungan: ' + e.message, 'error');
