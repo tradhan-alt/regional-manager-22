@@ -2699,7 +2699,7 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
           clearTimeout(cloudSaveTimer);
           cloudSaveTimer = setTimeout(() => {
             if (cloudReady && !cloudEmptyOnBoot) syncStateToCloud(false, false);
-          }, 1800);
+          }, 1200);
         } else {
           if (localOk) {
             setSaveStatus('Tersimpan otomatis (localStorage)', 'bg-emerald-400');
