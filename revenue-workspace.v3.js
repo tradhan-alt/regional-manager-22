@@ -225,6 +225,8 @@ renderGrafikPendapatanToPNG=function(){
   finally{if(original)b4.dailyValues=original;else delete b4.dailyValues;}
 };
 
+let rmRevenuePreviewRefreshTimer=null;
+
 function rmSetLocationDaily(loc,idx,rawValue){
   rmEnsureDailyLocationData();
   const b4=state.bab4,day=Number(idx),name=String(loc||'');
@@ -239,9 +241,16 @@ function rmSetLocationDaily(loc,idx,rawValue){
     b4.dailyLocationEntered[name][day]=true;
     b4.dailyLocationSource[name][day]='manual';
   }
+
+  // Keep typing responsive: do not rebuild the 31-day editor and full A4 report
+  // after every cell. The input already displays the value; refresh the preview
+  // once the user pauses, while saveState handles local/cloud persistence.
   saveState();
-  renderPreview();
-  if((activeTab==='revenue'||activeTab==='bab4')&&viewMode==='editor')renderEditor();
+  clearTimeout(rmRevenuePreviewRefreshTimer);
+  rmRevenuePreviewRefreshTimer=setTimeout(()=>{
+    rmRevenuePreviewRefreshTimer=null;
+    if(typeof renderPreview==='function')renderPreview();
+  },650);
 }
 
 function rmPeriodOptionsHtml(){
