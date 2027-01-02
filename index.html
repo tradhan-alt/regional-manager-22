@@ -4521,7 +4521,8 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
             state.bab6.rows.push(newRow);
           }
           setSaveStatus('Tersinkron ke Sheets (' + (res.updatedAt ? res.updatedAt.slice(11, 16) : 'OK') + ')', 'bg-emerald-400');
-          hydrateAllPeriodPhotos(true);
+          // Foto kunjungan baru sudah ada di photoDataCache dari proses upload.
+          // Jangan tarik ulang seluruh foto periode setelah satu baris tersimpan.
         } else {
           state.bab6.rows.push(newRow);
           state.bab6.rows = getSortedVisitRows(state.bab6.rows, state.bab4 && state.bab4.monthLabel);
@@ -4531,7 +4532,11 @@ body>header .text-slate-300,body>header .text-slate-400,#save-status-text{color:
         closeQuickVisitModal();
         activeTab = 'bab6';
         renderCloudUI();
-        updateAll();
+        updateHeaderUI();
+        renderTabs();
+        renderEditor();
+        // Preview A4 diperbarui setelah UI utama selesai agar tombol simpan cepat kembali responsif.
+        setTimeout(() => renderPreview(), 0);
         showToast('Kunjungan tersimpan' + (IS_GAS ? ' ke Google Sheets!' : '!') + ' (' + newRow.tanggal + ')');
       } catch (e) {
         showToast('Gagal simpan kunjungan: ' + e.message, 'error');
